@@ -1,5 +1,6 @@
 import { basics, countLines, glance, isObject } from "./describe";
 import { count, formatNumber } from "./format";
+import { nameMedia } from "./media";
 import type {
 	Api,
 	ApiAnswer,
@@ -59,25 +60,6 @@ function choices(values: unknown[]): string {
 		names.push(`${formatNumber(values.length - MAX_CHOICES)} more`);
 	const last = names.pop() ?? "";
 	return names.length > 0 ? `${names.join(", ")} or ${last}` : last;
-}
-
-const MEDIA: Record<string, string> = {
-	"*/*": "any format",
-	"application/x-www-form-urlencoded": "a form",
-	"application/octet-stream": "a file",
-	"multipart/form-data": "a form with files",
-	"text/csv": "CSV",
-	"text/html": "HTML",
-	"text/plain": "plain text",
-};
-
-function nameMedia(media: string): string {
-	const [type = ""] = media.toLowerCase().split(";");
-	if (Object.hasOwn(MEDIA, type)) return MEDIA[type] ?? media;
-	if (/[/+]json$/.test(type)) return "JSON";
-	if (/[/+]xml$/.test(type)) return "XML";
-	if (/[/+]yaml$/.test(type)) return "YAML";
-	return media;
 }
 
 const STATUSES: Record<string, string> = {

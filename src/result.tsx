@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "preact/hooks";
 import { Converter } from "./converter";
 import { OutputBar } from "./copy";
+import { RequestsViewer } from "./requests";
 import { type DataType, type Fact, type Section, TYPES } from "./types";
 import { Viewer } from "./viewer";
 import type { ReadyExplanation } from "./worker";
@@ -23,6 +24,7 @@ export function Result({ source, explanation, onPickType }: ResultProps) {
 		outputs,
 		conversion,
 		api,
+		requests,
 	} = explanation;
 	const [first] = outputs;
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -76,7 +78,9 @@ export function Result({ source, explanation, onPickType }: ResultProps) {
 					))}
 				</div>
 				<div>
-					{conversion && first ? (
+					{requests && first ? (
+						<RequestsViewer requests={requests} original={first} />
+					) : conversion && first ? (
 						<Converter
 							source={conversion.source ?? source}
 							conversion={conversion}

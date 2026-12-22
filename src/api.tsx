@@ -1,100 +1,31 @@
 import type { ComponentChildren } from "preact";
 import { useId, useState } from "preact/hooks";
-import { formatNumber } from "./format";
-import type {
-	Api,
-	ApiEndpoint,
-	ApiField,
-	ApiGroup,
-	ApiTypePart,
-} from "./types";
-
-/** Shorter lists are quicker to look through than to search. */
-const SEARCH_FROM = 20;
+import { OperationList } from "./operations";
+import type { Api, ApiEndpoint, ApiField, ApiTypePart } from "./types";
 
 type Types = Api["types"];
 
 export function ApiViewer({ api: { groups, types } }: { api: Api }) {
-	const [search, setSearch] = useState("");
-	const total = countEndpoints(groups);
-	const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-	const found = groups
-		.map(({ name, endpoints }) => ({
-			name,
-			endpoints: endpoints.filter(({ method, path, title }) => {
-				const text = `${method} ${path} ${title} ${name}`.toLowerCase();
-				return words.every((word) => text.includes(word));
-			}),
-		}))
-		.filter(({ endpoints }) => endpoints.length > 0);
 	const isPlain = groups.length === 1 && groups[0]?.name === "Other";
-
 	return (
-		<div class="api">
-			{total > SEARCH_FROM && (
-				<>
-					<input
-						type="search"
-						aria-label="Find an endpoint"
-						placeholder="Find an endpoint"
-						autocomplete="off"
-						spellcheck={false}
-						value={search}
-						onInput={(event) =>
-							setSearch(event.currentTarget.value)
-						}
-					/>
-					<p class="found" role="status">
-						{words.length > 0 &&
-							`${formatNumber(countEndpoints(found))} of ${formatNumber(total)} endpoints match.`}
-					</p>
-				</>
+		<OperationList
+			groups={groups.map(({ name, endpoints }) => ({
+				name: isPlain ? "" : name,
+				items: endpoints,
+			}))}
+			one="endpoint"
+			searchLabel="Find an endpoint"
+		>
+			{(endpoint) => (
+				<EndpointDetails endpoint={endpoint} types={types} />
 			)}
-			{total === 0 && <p>No endpoints are described here.</p>}
-			{found.map(({ name, endpoints }) => (
-				<section key={name}>
-					{!isPlain && <h2>{name}</h2>}
-					{endpoints.map((endpoint) => (
-						<Endpoint
-							key={`${endpoint.method} ${endpoint.path}`}
-							endpoint={endpoint}
-							types={types}
-						/>
-					))}
-				</section>
-			))}
-		</div>
+		</OperationList>
 	);
 }
-
-const countEndpoints = (groups: ApiGroup[]) =>
-	groups.reduce((sum, { endpoints }) => sum + endpoints.length, 0);
 
 interface EndpointProps {
 	endpoint: ApiEndpoint;
 	types: Types;
-}
-
-function Endpoint({ endpoint, types }: EndpointProps) {
-	// The details are only drawn when asked for, which keeps huge APIs fast.
-	const [isOpen, setIsOpen] = useState(false);
-	const { method, path, title, isOutdated } = endpoint;
-	return (
-		<details
-			class={isOutdated ? "outdated" : undefined}
-			onToggle={(event) => setIsOpen(event.currentTarget.open)}
-		>
-			<summary>
-				<span class="method">{method}</span>
-				<code>{path}</code>
-				<span class="says">
-					{isOutdated && (title ? "Outdated: " : "Outdated")}
-					{title}
-				</span>
-			</summary>
-			{isOpen && <EndpointDetails endpoint={endpoint} types={types} />}
-		</details>
-	);
 }
 
 function EndpointDetails({ endpoint, types }: EndpointProps) {

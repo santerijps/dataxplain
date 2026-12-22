@@ -5,6 +5,7 @@ export const TYPES = {
 	xml: "XML",
 	csv: "CSV",
 	openapi: "an OpenAPI spec",
+	http: "an HTTP file",
 	jwt: "a JWT",
 	base64: "Base64",
 	text: "plain text",
@@ -162,6 +163,32 @@ export interface Api {
 	types: Map<string, ApiField[]>;
 }
 
+// HTTP files
+
+export interface RequestItem {
+	name: string;
+	value: string;
+	note: string;
+}
+
+export interface RequestInfo {
+	method: string;
+	path: string;
+	title: string;
+	about: string;
+	/** With the variables filled in that are set in the file. */
+	address: string;
+	query: RequestItem[];
+	headers: RequestItem[];
+	/** What is sent, in words. Empty if nothing is. */
+	sends: string;
+	form: RequestItem[];
+	body?: Output;
+	before: string;
+	after: string;
+	isCurl: boolean;
+}
+
 /** The types that can be converted to each other. */
 export const FORMATS = ["json", "yaml", "toml", "csv"] as const;
 export type Format = (typeof FORMATS)[number];
@@ -187,4 +214,6 @@ export interface Explanation {
 	conversion?: Convertible;
 	/** Shown first, if the data describes an API. */
 	api?: Api;
+	/** Shown first, if the data is a file with HTTP requests. */
+	requests?: RequestInfo[];
 }

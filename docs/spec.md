@@ -61,7 +61,7 @@ Size targets: instant up to about 1 MB, usable up to about 10 MB with reduced hi
 - Accounts, a backend, analytics or AI-written explanations.
 - Editing, JWT signature checks, converting XML.
 
-After v1: OpenAPI specs (done, see below), then `.http` / `.rest` files.
+After v1: OpenAPI specs and `.http` / `.rest` files. Both are done, see below.
 
 ## OpenAPI
 
@@ -76,6 +76,20 @@ plain JSON or YAML.
 - Definitions in other files are named, never fetched, and requests are never sent, because nothing
   may leave the browser.
 - Not shown: examples, response headers, callbacks and links. They are in the YAML and JSON views.
+
+## HTTP files
+
+Files with requests, in the styles of VS Code's REST Client and JetBrains, are recognised as one.
+
+- Requests, each of which opens to show its address, headers and what it sends. Variables that are set
+  in the file are filled in.
+- Variables, with their value or where it comes from. One that isn't set isn't a mistake, because it
+  often comes from a separate settings file.
+- "Before you share this" names the lines with written-out passwords, tokens and keys. It can miss
+  some, and doesn't repeat them.
+- Scripts are mentioned, but not explained. Requests are never sent.
+- Recognised from a method and an address, with headers, a version, variables or `###` around them.
+  Logs and prose that mention requests stay plain text.
 
 ## Key decisions
 
