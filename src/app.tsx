@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Empty } from "./empty";
 import { formatSize } from "./format";
-import { cancel, read, warmUp } from "./reader";
+import { askToExplain, cancel, warmUp } from "./reader";
 import { Result } from "./result";
 import type { DataType } from "./types";
-import type { WorkerRequest, WorkerResponse } from "./worker";
+import type { ExplainResponse } from "./worker";
 
-type Success = Extract<WorkerResponse, { ok: true }>;
+type Success = Extract<ExplainResponse, { ok: true }>;
 
 type State =
 	| { view: "empty"; problem?: string }
@@ -43,9 +43,8 @@ export function App() {
 			() => setState({ view: "reading", size }),
 			SHOW_READING_AFTER,
 		);
-		const request: WorkerRequest = { source, type };
-		read(
-			request,
+		askToExplain(
+			{ source, type },
 			(response) => {
 				clearTimeout(timer.current);
 				if (!response.ok) return showEmpty(PROBLEMS[response.reason]);
@@ -130,6 +129,7 @@ export function App() {
 				{state.view === "result" && (
 					<Result
 						key={state.id}
+						source={state.result.source}
 						explanation={state.result.explanation}
 						onPickType={(type) =>
 							explain(state.result.source, type)

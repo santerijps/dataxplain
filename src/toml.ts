@@ -1,6 +1,8 @@
-import { parse, TomlError } from "smol-toml";
+import { parse, TomlDate, TomlError } from "smol-toml";
+import { type Changes, type Data, DateText, NumberText } from "./data";
 import {
 	basics,
+	describeConversion,
 	describeInside,
 	explainMistake,
 	glance,
@@ -73,12 +75,12 @@ function readMistake(error: TomlError, text: string): Mistake {
 	return { offset, title, help, hint };
 }
 
+const TEXT_OR_COMMENT =
+	/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'[^'\n]*'|#.*/g;
+
 /** Tables can't be told apart from other objects once the data has been read. */
 function countTables(text: string): number {
-	const withoutText = text.replace(
-		/"""[\s\S]*?"""|'''[\s\S]*?'''|"(?:\\.|[^"\\\n])*"|'[^'\n]*'|#.*/g,
-		"x",
-	);
+	const withoutText = text.replace(TEXT_OR_COMMENT, "x");
 	return (
 		withoutText.match(/^[ \t]*\[{1,2}[^[\],\n]+\]{1,2}[ \tx]*\r?$/gm)
 			?.length ?? 0
@@ -106,7 +108,56 @@ export function explainToml(text: string): Explanation {
 			]),
 			...describeInside(value),
 		],
+		conversion: describeConversion("toml", value),
 		// Shown as written: rewriting could lose comments or change values.
 		outputs: [{ title: "Content", text, language: "toml" }],
 	};
+}
+
+const LONG_DECIMAL =
+	/(?<![\w.:-])\d[\d_]*\.[\d_]{8,}(?:e[+-]?\d+)?|(?<![\w.:-])\d[\d_]{8,}\.[\d_]+(?:e[+-]?\d+)?/gi;
+
+/** Only the digits that matter, so that 1.50 equals 1.5. */
+const digitsOf = (number: string) =>
+	number
+		.replace(/e.*$/i, "")
+		.replace(/^(\d+)$/, "$1.")
+		.replace(".", "")
+		.replace(/^0+|0+$/g, "");
+
+export function readTomlData(source: string, changes: Changes): Data {
+	for (const [match] of source.matchAll(TEXT_OR_COMMENT)) {
+		if (!match.startsWith("#")) continue;
+		changes.add("Comments are left out");
+		break;
+	}
+	// The reader rounds these, so compare with what was written.
+	const withoutText = source.replace(TEXT_OR_COMMENT, "x");
+	if (/:\d\d\.\d{3}\d*[1-9]/.test(withoutText))
+		changes.add("Times are cut to milliseconds");
+	for (const [number] of withoutText.matchAll(LONG_DECIMAL)) {
+		const plain = number.replaceAll("_", "");
+		if (digitsOf(plain) === digitsOf(String(Number(plain)))) continue;
+		changes.add("Decimals with very many digits are rounded");
+		break;
+	}
+	return toData(parse(source, { integersAsBigInt: true }));
+}
+
+function toData(value: unknown): Data {
+	if (typeof value === "bigint") return new NumberText(String(value));
+	if (typeof value === "number") {
+		// Keeps 1.0 from turning into a whole number.
+		const text = Object.is(value, -0) ? "-0" : String(value);
+		return new NumberText(/^-?\d+$/.test(text) ? `${text}.0` : text);
+	}
+	// The reader adds milliseconds that weren't there.
+	if (value instanceof TomlDate)
+		return new DateText(value.toISOString().replace(/\.000(?!\d)/, ""));
+	if (Array.isArray(value)) return value.map(toData);
+	if (typeof value === "object" && value !== null)
+		return new Map(
+			Object.entries(value).map(([name, child]) => [name, toData(child)]),
+		);
+	return value as string | boolean;
 }

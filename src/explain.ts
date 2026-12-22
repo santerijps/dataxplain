@@ -3,6 +3,7 @@ import { explainCsv } from "./csv";
 import {
 	basics,
 	byteLength,
+	describeConversion,
 	describeInside,
 	explainMistake,
 	glance,
@@ -72,6 +73,7 @@ function explainJson(text: string): Explanation {
 			]),
 			...describeInside(value),
 		],
+		conversion: describeConversion("json", value),
 		outputs: [
 			{ title: "Formatted", text: result.formatted, language: "json" },
 		],
@@ -290,6 +292,10 @@ async function explainBase64(
 	return {
 		type: "base64",
 		suffix: `containing ${label}`,
+		conversion: inner.conversion && {
+			source: decoded.text,
+			...inner.conversion,
+		},
 		summary: inner.summary,
 		sections: [encoding(label.replace(/^a /, "")), ...inner.sections],
 		outputs: inner.outputs.map((output) =>

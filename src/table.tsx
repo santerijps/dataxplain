@@ -1,5 +1,6 @@
+import type { ComponentChildren } from "preact";
 import { useRef } from "preact/hooks";
-import { Copy } from "./copy";
+import { OutputBar } from "./copy";
 import { readRows } from "./csv";
 import type { Table } from "./types";
 import { useWindow } from "./window";
@@ -15,9 +16,11 @@ const MAX_CELL_LENGTH = 300;
 interface TableViewerProps {
 	output: ReadyOutput;
 	table: Table;
+	/** Replaces the title and copy button. */
+	heading?: ComponentChildren;
 }
 
-export function TableViewer({ output, table }: TableViewerProps) {
+export function TableViewer({ output, table, heading }: TableViewerProps) {
 	const { title, text } = output;
 	const { delimiter, rowStarts } = table;
 	const box = useRef<HTMLDivElement>(null);
@@ -55,10 +58,7 @@ export function TableViewer({ output, table }: TableViewerProps) {
 
 	return (
 		<section class="output">
-			<div class="bar">
-				<h2>{title}</h2>
-				<Copy text={text} label={title} />
-			</div>
+			{heading ?? <OutputBar title={title} text={text} />}
 			{isCut && (
 				<p class="cut">
 					This is too large to show in full. Copy includes everything.

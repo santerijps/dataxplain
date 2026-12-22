@@ -1,4 +1,10 @@
-import { byteLength, countLines, explainMistake, glance } from "./describe";
+import {
+	byteLength,
+	countLines,
+	explainMistake,
+	glance,
+	NO_TOP_LIST,
+} from "./describe";
 import { count, formatNumber, formatSize } from "./format";
 import type { Column, Explanation, Section, Table } from "./types";
 
@@ -107,12 +113,9 @@ const KINDS: [name: string, pattern: RegExp][] = [
 ];
 const isData = (cell: string) => KINDS.some(([, kind]) => kind.test(cell));
 
-/** Column names are present, all different, and don't look like data themselves. */
-function hasHeader(first: string[]): boolean {
-	return (
-		first.every((cell) => cell.trim() !== "" && !isData(cell.trim())) &&
-		new Set(first).size === first.length
-	);
+/** Column names are all present, and don't look like data themselves. */
+export function hasHeader(first: string[]): boolean {
+	return first.every((cell) => cell.trim() !== "" && !isData(cell.trim()));
 }
 
 interface ColumnScan extends Column {
@@ -228,6 +231,10 @@ export function explainCsv(text: string): Explanation {
 				? `${size}, separated by ${DELIMITERS[delimiter]}.`
 				: `${size}.`,
 		sections,
+		conversion: {
+			from: "csv",
+			unavailable: { toml: NO_TOP_LIST },
+		},
 		outputs: [{ title: "Table", text, language: "text", table }],
 	};
 }

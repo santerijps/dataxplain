@@ -1,5 +1,13 @@
 import { count, formatNumber, formatSize } from "./format";
-import type { DataType, Explanation, Fact, Language, Section } from "./types";
+import type {
+	Convertible,
+	DataType,
+	Explanation,
+	Fact,
+	Format,
+	Language,
+	Section,
+} from "./types";
 
 /** Building blocks shared by the explanations of every type. */
 
@@ -253,3 +261,23 @@ export const shapeFacts = (properties: number, depth: number): Fact[] => [
 	{ label: "Properties", value: formatNumber(properties) },
 	{ label: "Deepest nesting", value: count(depth, "level") },
 ];
+
+export const NO_TOP_LIST = "TOML can't hold a list at the top level.";
+
+/** Which formats the data can't be converted to, and why. */
+export function describeConversion(from: Format, value: unknown): Convertible {
+	const unavailable: Convertible["unavailable"] = {};
+	if (Array.isArray(value)) unavailable.toml = NO_TOP_LIST;
+	else if (!isObject(value))
+		unavailable.toml = "TOML needs a name for every value.";
+
+	if (!Array.isArray(value))
+		unavailable.csv = `CSV needs a list of similar items, and this is a single ${isObject(value) ? "object" : "value"}.`;
+	else if (value.length === 0)
+		unavailable.csv =
+			"CSV needs a list of similar items, and this one is empty.";
+	else if (!value.every(isObject))
+		unavailable.csv =
+			"CSV needs a list of objects, and some of these items are something else.";
+	return { from, unavailable };
+}
