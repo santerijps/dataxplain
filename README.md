@@ -4,7 +4,8 @@ Paste some data and see right away what it is and what's in it. Everything happe
 browser: nothing you paste is uploaded or saved.
 
 Understands JSON, YAML, TOML, XML, CSV, JWT, Base64 and plain text. JSON, YAML, TOML and CSV can be
-converted to each other, with a list of anything that changes. After the first visit it also works
+converted to each other, with a list of anything that changes. OpenAPI specs are shown as a list of
+endpoints, explained in plain words. After the first visit it also works
 without a connection.
 
 See [docs/spec.md](docs/spec.md) for the plan and

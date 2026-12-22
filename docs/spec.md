@@ -61,7 +61,21 @@ Size targets: instant up to about 1 MB, usable up to about 10 MB with reduced hi
 - Accounts, a backend, analytics or AI-written explanations.
 - Editing, JWT signature checks, converting XML.
 
-After v1: OpenAPI specs, then `.http` / `.rest` files.
+After v1: OpenAPI specs (done, see below), then `.http` / `.rest` files.
+
+## OpenAPI
+
+JSON or YAML that is an OpenAPI 3 or Swagger 2.0 spec is recognised as one, and can still be read as
+plain JSON or YAML.
+
+- Summary: version, number of endpoints and data types, addresses, and ways to sign in.
+- Endpoints, grouped as in the spec. Each opens to show its parameters, what to send and the answers.
+  Types open in place. A search appears above 20 endpoints.
+- "Worth fixing" only lists what is certainly wrong: types and ways to sign in that aren't defined,
+  path parameters that aren't described, and repeated operation IDs.
+- Definitions in other files are named, never fetched, and requests are never sent, because nothing
+  may leave the browser.
+- Not shown: examples, response headers, callbacks and links. They are in the YAML and JSON views.
 
 ## Key decisions
 

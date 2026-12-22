@@ -21,6 +21,12 @@ export interface Mistake {
 	hint: string;
 }
 
+/** An explanation, with the data itself for anyone who wants a closer look. */
+export interface Read {
+	explanation: Explanation;
+	value?: unknown;
+}
+
 const MAX_NAMES = 50;
 
 export const byteLength = (text: string) =>

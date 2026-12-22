@@ -1,9 +1,16 @@
 import { useState } from "preact/hooks";
+import { ApiViewer } from "./api";
 import { Copy } from "./copy";
 import type { Change } from "./data";
 import { askToConvert } from "./reader";
 import { TableViewer } from "./table";
-import { type Convertible, FORMATS, type Format, TYPES } from "./types";
+import {
+	type Api,
+	type Convertible,
+	FORMATS,
+	type Format,
+	TYPES,
+} from "./types";
 import { Viewer } from "./viewer";
 import type { ReadyOutput } from "./worker";
 
@@ -11,19 +18,25 @@ interface ConverterProps {
 	source: string;
 	conversion: Convertible;
 	original: ReadyOutput;
+	api?: Api;
 }
 
 interface View {
-	format: Format;
+	format: Format | "endpoints";
 	output: ReadyOutput;
 	changes: Change[];
 }
 
 /** Shows the data in its own format, or in any other that it fits. */
-export function Converter({ source, conversion, original }: ConverterProps) {
+export function Converter({
+	source,
+	conversion,
+	original,
+	api,
+}: ConverterProps) {
 	const { from } = conversion;
 	const [view, setView] = useState<View>({
-		format: from,
+		format: api ? "endpoints" : from,
 		output: original,
 		changes: [],
 	});
@@ -31,12 +44,20 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 	const [status, setStatus] = useState("");
 
 	// The original always comes first for CSV, because it is shown as a table.
-	const formats =
-		from === "csv" ? (["csv", "json", "yaml", "toml"] as const) : FORMATS;
-	const nameOf = (format: Format) =>
-		format === "csv" && from === "csv" ? "Table" : TYPES[format];
+	let formats: readonly View["format"][] = FORMATS;
+	if (from === "csv") formats = ["csv", "json", "yaml", "toml"];
+	// An API is only ever written in these two.
+	if (api) formats = ["endpoints", from, from === "json" ? "yaml" : "json"];
+	const nameOf = (format: View["format"]) => {
+		if (format === "endpoints") return "Endpoints";
+		return format === "csv" && from === "csv" ? "Table" : TYPES[format];
+	};
 
-	const pick = (to: Format) => {
+	const pick = (to: View["format"]) => {
+		if (to === "endpoints") {
+			setStatus("");
+			return setView({ format: to, output: original, changes: [] });
+		}
 		const reason = unavailable[to];
 		if (reason) return setStatus(reason);
 		if (to === view.format) return setStatus("");
@@ -63,6 +84,8 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 		);
 	};
 
+	const reasonFor = (format: View["format"]) =>
+		format === "endpoints" ? undefined : unavailable[format];
 	const { output, changes, format } = view;
 	return (
 		<section class="output">
@@ -74,24 +97,24 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 							key={option}
 							type="button"
 							aria-pressed={option === format}
-							aria-disabled={
-								unavailable[option] ? true : undefined
-							}
-							title={unavailable[option]}
+							aria-disabled={reasonFor(option) ? true : undefined}
+							title={reasonFor(option)}
 							onClick={() => pick(option)}
 						>
 							{nameOf(option)}
 						</button>
 					))}
 				</fieldset>
-				<Copy text={output.text} label={nameOf(format)} />
+				{format !== "endpoints" && (
+					<Copy text={output.text} label={nameOf(format)} />
+				)}
 			</div>
 			<p class="why" role="status">
 				{status}
 			</p>
 			{changes.length > 0 && (
 				<div class="changes">
-					<h3>What changes in {TYPES[format]}</h3>
+					<h3>What changes in {nameOf(format)}</h3>
 					<ul>
 						{changes.map((change) => (
 							<li key={change.text}>
@@ -101,7 +124,9 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 					</ul>
 				</div>
 			)}
-			{output.table ? (
+			{api && format === "endpoints" ? (
+				<ApiViewer api={api} />
+			) : output.table ? (
 				<TableViewer output={output} table={output.table} />
 			) : (
 				<Viewer key={format} output={output} />

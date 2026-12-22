@@ -6,6 +6,8 @@ import {
 	describeConversion,
 	describeInside,
 	explainMistake,
+	isObject,
+	type Read,
 	glance,
 	shapeFacts,
 	summarise,
@@ -38,7 +40,13 @@ export async function explain(
 	const detected: Detection = type ? { type } : detect(text);
 	switch (detected.type) {
 		case "json":
-			return explainJson(text);
+			return explainData("json", text, type);
+		case "openapi":
+			return explainData(
+				/^\s*[{[]/.test(text) ? "json" : "yaml",
+				text,
+				type,
+			);
 		case "jwt":
 			return explainJwt(text, now, timeZone);
 		case "base64":
@@ -47,7 +55,7 @@ export async function explain(
 			return explainText(text, detected.alternative);
 		// These readers are only downloaded when they are needed.
 		case "yaml":
-			return (await import("./yaml")).explainYaml(text);
+			return explainData("yaml", text, type);
 		case "toml":
 			return (await import("./toml")).explainToml(text);
 		case "xml":
@@ -57,13 +65,48 @@ export async function explain(
 	}
 }
 
-function explainJson(text: string): Explanation {
+/** An OpenAPI spec is JSON or YAML with a certain content. */
+const isApi = (value: unknown): value is Record<string, unknown> =>
+	isObject(value) &&
+	(/^3(?:\.|$)/.test(String(value.openapi)) ||
+		/^2(?:\.0)?$/.test(String(value.swagger))) &&
+	["info", "paths", "webhooks", "components"].some((name) =>
+		isObject(value[name]),
+	);
+
+async function explainData(
+	format: "json" | "yaml",
+	text: string,
+	picked: DataType | undefined,
+): Promise<Explanation> {
+	const { explanation, value } =
+		format === "json"
+			? explainJson(text)
+			: (await import("./yaml")).explainYaml(text);
+	if (picked === format) return explanation;
+	if (isApi(value))
+		return (await import("./openapi")).explainApi(value, explanation, text);
+	if (picked !== "openapi") return explanation;
+	return explanation.outputs.some(({ error }) => error)
+		? { ...explanation, type: "openapi" }
+		: notReadable(
+				"openapi",
+				text,
+				"Not an OpenAPI spec.",
+				'It must say which version it uses, such as openapi: 3.1.0 or swagger: "2.0", and describe an API.',
+			);
+}
+
+function explainJson(text: string): Read {
 	const result = formatJson(text);
-	if (!result.ok) return explainMistake("json", "json", text, result.error);
+	if (!result.ok)
+		return {
+			explanation: explainMistake("json", "json", text, result.error),
+		};
 
 	// Only used to describe the data; what's shown comes from the original text.
 	const value: unknown = JSON.parse(text);
-	return {
+	const explanation: Explanation = {
 		type: "json",
 		summary: summarise(value, result.properties),
 		sections: [
@@ -78,6 +121,7 @@ function explainJson(text: string): Explanation {
 			{ title: "Formatted", text: result.formatted, language: "json" },
 		],
 	};
+	return { explanation, value };
 }
 
 // JWT
@@ -297,7 +341,8 @@ async function explainBase64(
 			...inner.conversion,
 		},
 		summary: inner.summary,
-		sections: [encoding(label.replace(/^a /, "")), ...inner.sections],
+		sections: [encoding(label.replace(/^an? /, "")), ...inner.sections],
+		api: inner.api,
 		outputs: inner.outputs.map((output) =>
 			["Formatted", "Content", "Text"].includes(output.title)
 				? { ...output, title: "Decoded content" }
