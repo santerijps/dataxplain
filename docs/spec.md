@@ -1,0 +1,101 @@
+# Dataxplain: v1 spec
+
+Status: plan agreed 2026-12-22. Designs approved the same day.
+
+## Problem
+
+Developers and people in software projects often copy opaque data and want to know right
+away what it is and what is in it, without choosing a tool first or sending secrets to
+someone else's server.
+
+**Success for v1:** open the page, paste, and get the right answer with no clicks.
+
+## Scope
+
+| Type       | Facts shown (besides size and lines)                                                |
+| ---------- | ----------------------------------------------------------------------------------- |
+| JSON       | Properties, nesting depth, array lengths, value types                               |
+| YAML       | Same as JSON, plus number of documents                                              |
+| TOML       | Same as JSON, plus number of tables                                                 |
+| XML        | Root element, elements, attributes, depth, namespaces                               |
+| CSV / TSV  | Rows, columns, delimiter, type and blanks per column                                |
+| JWT        | Algorithm, claims in plain words, issued and expiry times, "signature not verified" |
+| Base64     | Encoded and decoded size, then the decoded content explained                        |
+| Plain text | Characters, words, lines                                                            |
+
+For every type:
+
+- Automatic detection, with a manual type picker always available.
+- Formatted, highlighted view with a copy button.
+- Errors that point to the line.
+
+Input:
+
+- **Pasting explains immediately**, with no button to press, whether by keyboard, menu or the Paste
+  button. It works anywhere on the page, including on a result, where it replaces the data. If the
+  box already has typed text, the paste goes in at the cursor and the whole box is explained.
+- **Dropping or choosing a file** also explains immediately.
+- **Typing never triggers an explanation by itself.** An Explain button appears once there is text;
+  Ctrl+Enter (Cmd+Enter on Mac) does the same.
+
+Conversion between JSON, YAML, TOML and CSV, listing anything that is lost or changed. When a
+conversion is impossible (for example a top-level list to TOML), say why.
+
+Size targets: instant up to about 1 MB, usable up to about 10 MB with reduced highlighting.
+
+## Non-goals for v1
+
+- Programming languages, including HTML, CSS and JS. HTML that is well-formed XML works as XML;
+  otherwise it is plain text.
+- History or any storage of pasted content. Only settings are remembered.
+- Accounts, a backend, analytics or AI-written explanations.
+- Editing, JWT signature checks, converting XML.
+
+After v1: OpenAPI specs, then `.http` / `.rest` files.
+
+## Key decisions
+
+| Decision                                                               | Why                                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Browser only, with a content security policy blocking outside requests | Enforces the promise that pasted data stays in the browser     |
+| Parse in a web worker                                                  | The page stays responsive with large pastes                    |
+| Load each parser on demand                                             | Keeps the first load tiny                                      |
+| Format JSON from its original text                                     | `JSON.parse` silently rounds large numbers, such as 64-bit IDs |
+| Strict detection, falling back to plain text                           | A confident wrong answer is the worst outcome                  |
+| System fonts                                                           | No font download, no layout shift                              |
+
+## Stack
+
+- Bun 1.5, TypeScript, Preact, vanilla CSS. No server, no database.
+- `yaml`, `smol-toml`, `papaparse` and `fast-xml-parser`, each loaded on demand. JSON, JWT,
+  Base64 and highlighting are our own code.
+- GitHub Pages for hosting, with a service worker for offline use.
+- `localStorage` for settings only, with keys prefixed `dataxplain:`.
+
+## CI and deployment
+
+One GitHub Actions workflow checks (`fmt`, `lint`, `check`, `test`), builds and deploys.
+
+| Trigger                            | Check and build | Deploy         |
+| ---------------------------------- | --------------- | -------------- |
+| Push to `main`                     | Yes             | Yes            |
+| Pull request                       | Yes             | No             |
+| Run manually (`workflow_dispatch`) | Yes             | Yes, on `main` |
+
+- The deploy job must accept manual runs, not only `push` events. A manual run on another branch
+  only checks and builds.
+- Pull request runs must not cancel a deployment in progress, so concurrency is grouped per ref.
+
+## Quality bar
+
+- WCAG 2.2 A and AA, fully keyboard operable, light and dark themes, reduced motion respected.
+- Mobile, tablet and desktop layouts.
+- LCP ≤ 2.5 s, INP ≤ 200 ms, CLS ≤ 0.1.
+
+## Milestones
+
+1. **Detector, JSON, JWT and Base64, live on GitHub Pages.** Done when at least 50 realistic
+   samples are detected correctly and the workflow deploys both on push and manually.
+2. **YAML, TOML, XML and CSV.** Done when every type in the scope table works, including errors.
+3. **Conversion.** Done when round trips are tested and every loss is reported.
+4. **Finishing.** Done when offline use, 10 MB pastes, accessibility and mobile are all checked.

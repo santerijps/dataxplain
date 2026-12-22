@@ -1,1 +1,33 @@
-# dataxplain
+# Dataxplain
+
+Paste some data and see right away what it is and what's in it. Everything happens in your
+browser: nothing you paste is uploaded or saved.
+
+Explained today: JSON, JWT, Base64 and plain text. YAML, TOML, XML and CSV are recognised, with
+explanations coming next. See [docs/spec.md](docs/spec.md) for the plan and
+[docs/design](docs/design/index.html) for the screens.
+
+## Development
+
+Needs [Bun](https://bun.com) 1.5 or later.
+
+```bash
+bun install
+bun run dev
+```
+
+| Command         | What it does                 |
+| --------------- | ---------------------------- |
+| `bun fmt`       | Formats the code             |
+| `bun lint`      | Lints the code               |
+| `bun check`     | Checks the types             |
+| `bun test`      | Runs the tests               |
+| `bun run build` | Builds the site into `dist/` |
+
+## Deployment
+
+The **Build and deploy to GitHub Pages** workflow deploys every push to `main`. To run it by
+hand, open the **Actions** tab, choose the workflow and select **Run workflow**. Pull requests and
+runs on other branches only check and build.
+
+This needs **Settings → Pages → Source** set to **GitHub Actions** once.
