@@ -1,5 +1,6 @@
 import type { Conversion } from "./convert";
 import { explain } from "./explain";
+import { findLines } from "./lines";
 import type { DataType, Explanation, Format, Output } from "./types";
 
 export interface ExplainRequest {
@@ -38,13 +39,6 @@ export type ConvertResponse =
 			output: ReadyOutput;
 	  })
 	| Extract<Conversion, { ok: false }>;
-
-function findLines(text: string): Uint32Array<ArrayBuffer> {
-	const starts = [0];
-	for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1))
-		starts.push(i + 1);
-	return new Uint32Array(starts);
-}
 
 const prepare = (output: Output): ReadyOutput => ({
 	...output,

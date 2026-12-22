@@ -337,6 +337,53 @@ export const samples: Sample[] = [
 		source: "web:\n\timage: nginx\n\tport: 80",
 	},
 	{
+		name: "requests",
+		type: "http",
+		source: "### List\nGET https://example.com/orders\n\n###\nDELETE https://example.com/orders/1",
+	},
+	{
+		name: "a raw request",
+		type: "http",
+		source: "GET /orders?id=1 HTTP/1.1\nHost: example.com",
+	},
+	{
+		name: "requests after settings",
+		type: "http",
+		source: "@host = example.com\n\n# @name login\nPOST {{host}}/login\nAccept: */*",
+	},
+	{
+		name: "a lone request",
+		type: "text",
+		alternative: "http",
+		source: "GET https://example.com/orders",
+	},
+	{
+		name: "a request in a sentence",
+		type: "text",
+		source: "GET /orders returns every order.\nPOST /orders adds one.",
+	},
+	{ name: "list of endpoints", type: "text", source: "GET /a\nPOST /b" },
+	{
+		name: "request log",
+		type: "text",
+		source: "GET /a HTTP/1.1\nGET /b HTTP/1.1\nPOST /c HTTP/1.1",
+	},
+	{
+		name: "server log",
+		type: "text",
+		source: '1.2.3.4 - - [22/Dec/2026:10:00:00] "GET /a HTTP/1.1" 200 12\nGET /a 200 12ms',
+	},
+	{
+		name: "API documentation",
+		type: "text",
+		source: "# Orders\n\nHow to use the API.\n\n### List orders\n\nGET /orders\n\nReturns a list.",
+	},
+	{
+		name: "shell script with curl",
+		type: "text",
+		source: "#!/bin/sh\n### Fetch\ncurl https://example.com/a\n### Again\ncurl https://example.com/b",
+	},
+	{
 		name: "Makefile",
 		type: "text",
 		source: "build: main.c\n\tcc -o app main.c\nclean:\n\trm -f app",

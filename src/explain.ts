@@ -62,6 +62,16 @@ export async function explain(
 			return explainXml(text);
 		case "csv":
 			return explainCsv(text);
+		case "http":
+			return (
+				(await import("./http")).explainHttp(text) ??
+				notReadable(
+					"http",
+					text,
+					"Not an HTTP file.",
+					"It must start with a request, such as GET https://example.com/orders.",
+				)
+			);
 	}
 }
 
@@ -343,6 +353,7 @@ async function explainBase64(
 		summary: inner.summary,
 		sections: [encoding(label.replace(/^an? /, "")), ...inner.sections],
 		api: inner.api,
+		requests: inner.requests,
 		outputs: inner.outputs.map((output) =>
 			["Formatted", "Content", "Text"].includes(output.title)
 				? { ...output, title: "Decoded content" }

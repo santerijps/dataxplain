@@ -11,6 +11,7 @@ import {
 	type Format,
 	TYPES,
 } from "./types";
+import { ViewAs } from "./view-as";
 import { Viewer } from "./viewer";
 import type { ReadyOutput } from "./worker";
 
@@ -84,27 +85,22 @@ export function Converter({
 		);
 	};
 
-	const reasonFor = (format: View["format"]) =>
-		format === "endpoints" ? undefined : unavailable[format];
 	const { output, changes, format } = view;
 	return (
 		<section class="output">
 			<div class="bar">
-				<fieldset class="formats">
-					<legend>View as</legend>
-					{formats.map((option) => (
-						<button
-							key={option}
-							type="button"
-							aria-pressed={option === format}
-							aria-disabled={reasonFor(option) ? true : undefined}
-							title={reasonFor(option)}
-							onClick={() => pick(option)}
-						>
-							{nameOf(option)}
-						</button>
-					))}
-				</fieldset>
+				<ViewAs
+					options={formats.map((name) => ({
+						name,
+						label: nameOf(name),
+						unavailable:
+							name === "endpoints"
+								? undefined
+								: unavailable[name],
+					}))}
+					current={format}
+					onPick={pick}
+				/>
 				{format !== "endpoints" && (
 					<Copy text={output.text} label={nameOf(format)} />
 				)}

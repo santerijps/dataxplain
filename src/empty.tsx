@@ -39,7 +39,7 @@ export function Empty({ problem, onExplain }: EmptyProps) {
 				value={text}
 				spellcheck={false}
 				autocomplete="off"
-				placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64, OpenAPI or plain text"
+				placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64, OpenAPI, HTTP files or plain text"
 				onInput={(event) => setText(event.currentTarget.value)}
 				onKeyDown={(event) => {
 					if (

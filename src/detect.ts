@@ -1,5 +1,6 @@
 import { looksLikeBase64 } from "./base64";
 import { guessDelimiter, readRows } from "./csv";
+import { readHttp } from "./http-read";
 import { formatJson } from "./json";
 import { readJwt } from "./jwt";
 import type { DataType } from "./types";
@@ -29,6 +30,8 @@ export function detect(source: string): Detection {
 	if (looksLikeBase64(text)) return { type: "base64" };
 
 	const sample = text.split("\n", SAMPLE_LINES).map((line) => line.trimEnd());
+	const http = looksLikeHttp(sample);
+	if (http === "yes") return { type: "http" };
 	// "[section]" starts both a TOML file and, nearly, a JSON list.
 	if (!text.startsWith("{") && looksLikeToml(sample)) return { type: "toml" };
 	if (looksLikeJson(text)) return { type: "json" };
@@ -37,6 +40,7 @@ export function detect(source: string): Detection {
 	if (yaml === "yes") return { type: "yaml" };
 	const csv = looksLikeCsv(sample);
 	if (csv === "yes") return { type: "csv" };
+	if (http === "maybe") return { type: "text", alternative: "http" };
 	if (xml === "maybe") return { type: "text", alternative: "xml" };
 	if (yaml === "maybe") return { type: "text", alternative: "yaml" };
 	if (csv === "maybe") return { type: "text", alternative: "csv" };
@@ -59,6 +63,24 @@ function looksLikeXml(text: string): Likelihood {
 	// Broken XML that says it is XML still counts, so its mistake can be explained.
 	if (/^<\?xml\s/.test(text) || formatXml(text).ok) return "yes";
 	return /^<!doctype html|^<html/i.test(text) ? "no" : "maybe";
+}
+
+/** Logs and documentation mention requests too, so look for more than that. */
+function looksLikeHttp(lines: string[]): Likelihood {
+	const file = readHttp(lines.join("\n"));
+	if (!file) return "no";
+	const { requests, unknown, notHeaders, isCertain } = file;
+	const strange = unknown.length + notHeaders.length;
+	const isOnlyCurl = requests.every(({ method }) => method === "curl");
+	if (strange >= requests.length || isOnlyCurl) return "no";
+	if (isCertain) return "yes";
+	const isComplete = requests.every(({ target }) => /^https?:/.test(target));
+	if (!isComplete || strange > 0) return "no";
+	if (lines.some((line) => line.startsWith("###"))) return "yes";
+	// A web address by itself is just that.
+	return lines.some((line) => /^[A-Z]+\s+https?:/.test(line))
+		? "maybe"
+		: "no";
 }
 
 const TOML_HEADER = /^\[{1,2}\s*[\w."' -]+\s*\]{1,2}\s*(?:#.*)?$/;
