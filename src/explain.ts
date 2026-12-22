@@ -1,12 +1,16 @@
 import { binaryKind, decodeBase64 } from "./base64";
-import { type Detection, detect } from "./detect";
+import { explainCsv } from "./csv";
 import {
-	count,
-	formatDuration,
-	formatNumber,
-	formatSize,
-	formatTime,
-} from "./format";
+	basics,
+	byteLength,
+	describeInside,
+	explainMistake,
+	glance,
+	shapeFacts,
+	summarise,
+} from "./describe";
+import { type Detection, detect } from "./detect";
+import { formatDuration, formatNumber, formatSize, formatTime } from "./format";
 import { formatJson } from "./json";
 import { type Jwt, readJwt } from "./jwt";
 import {
@@ -16,6 +20,7 @@ import {
 	type Section,
 	TYPES,
 } from "./types";
+import { explainXml } from "./xml";
 
 export interface ExplainOptions {
 	/** Skips detection when the user has picked the type. */
@@ -24,12 +29,10 @@ export interface ExplainOptions {
 	timeZone?: string;
 }
 
-const MAX_NAMES = 50;
-
-export function explain(
+export async function explain(
 	source: string,
 	{ type, now = Date.now(), timeZone }: ExplainOptions = {},
-): Explanation {
+): Promise<Explanation> {
 	const text = source.replace(/^\uFEFF/, "");
 	const detected: Detection = type ? { type } : detect(text);
 	switch (detected.type) {
@@ -41,194 +44,21 @@ export function explain(
 			return explainBase64(text, now, timeZone);
 		case "text":
 			return explainText(text, detected.alternative);
-		default:
-			return explainLater(text, detected.type);
+		// These readers are only downloaded when they are needed.
+		case "yaml":
+			return (await import("./yaml")).explainYaml(text);
+		case "toml":
+			return (await import("./toml")).explainToml(text);
+		case "xml":
+			return explainXml(text);
+		case "csv":
+			return explainCsv(text);
 	}
-}
-
-const byteLength = (text: string) => new TextEncoder().encode(text).length;
-
-function countLines(text: string): number {
-	let lines = 1;
-	for (let i = text.indexOf("\n"); i >= 0; i = text.indexOf("\n", i + 1))
-		lines++;
-	return lines;
-}
-
-const basics = (text: string): Fact[] => [
-	{ label: "Size", value: formatSize(byteLength(text)) },
-	{ label: "Lines", value: formatNumber(countLines(text)) },
-];
-
-const glance = (facts: Fact[]): Section => ({
-	kind: "facts",
-	title: "At a glance",
-	facts,
-});
-
-// JSON
-
-function describe(value: unknown): string {
-	if (value === null) return "null";
-	if (Array.isArray(value)) return `list of ${formatNumber(value.length)}`;
-	switch (typeof value) {
-		case "object":
-			return `object, ${count(Object.keys(value as object).length, "property", "properties")}`;
-		case "string":
-			return "text";
-		case "boolean":
-			return "true or false";
-		default:
-			return "number";
-	}
-}
-
-const isObject = (value: unknown): value is Record<string, unknown> =>
-	value !== null && typeof value === "object" && !Array.isArray(value);
-
-function limitNames(facts: Fact[], total: number): Fact[] {
-	return total > MAX_NAMES
-		? [
-				...facts,
-				{ label: "And more", value: formatNumber(total - MAX_NAMES) },
-			]
-		: facts;
-}
-
-/** Lists what is at the top level, or what the items of a list have in common. */
-function describeInside(value: unknown): Section[] {
-	if (isObject(value)) {
-		const entries = Object.entries(value);
-		if (entries.length === 0) return [];
-		const facts = entries.slice(0, MAX_NAMES).map(([name, child]) => ({
-			label: name,
-			value: describe(child),
-			isName: true,
-		}));
-		return [
-			{
-				kind: "facts",
-				title: "What's inside",
-				facts: limitNames(facts, entries.length),
-			},
-		];
-	}
-	if (!Array.isArray(value) || value.length === 0) return [];
-
-	const names = new Map<string, { kinds: Set<string>; seen: number }>();
-	for (const item of value) {
-		if (!isObject(item)) return [describeItems(value)];
-		for (const [name, child] of Object.entries(item)) {
-			let entry = names.get(name);
-			if (!entry)
-				names.set(name, (entry = { kinds: new Set(), seen: 0 }));
-			entry.seen++;
-			entry.kinds.add(
-				Array.isArray(child)
-					? "list"
-					: isObject(child)
-						? "object"
-						: describe(child),
-			);
-		}
-	}
-	if (names.size === 0) return [];
-	const facts = [...names]
-		.slice(0, MAX_NAMES)
-		.map(([name, { kinds, seen }]) => {
-			// "text or null" reads better than "null or text".
-			const sorted = [...kinds].filter((kind) => kind !== "null");
-			if (kinds.has("null")) sorted.push("null");
-			const missing =
-				seen < value.length
-					? `, missing in ${formatNumber(value.length - seen)}`
-					: "";
-			return {
-				label: name,
-				value: sorted.join(" or ") + missing,
-				isName: true,
-			};
-		});
-	return [
-		{
-			kind: "facts",
-			title: "Each item has",
-			facts: limitNames(facts, names.size),
-		},
-	];
-}
-
-function describeItems(items: unknown[]): Section {
-	const kinds = new Map<string, number>();
-	for (const item of items) {
-		const kind = Array.isArray(item)
-			? "Lists"
-			: isObject(item)
-				? "Objects"
-				: ({ null: "Null", text: "Text", number: "Numbers" }[
-						describe(item)
-					] ?? "True or false");
-		kinds.set(kind, (kinds.get(kind) ?? 0) + 1);
-	}
-	return {
-		kind: "facts",
-		title: "Items",
-		facts: [...kinds].map(([label, total]) => ({
-			label,
-			value: formatNumber(total),
-		})),
-	};
-}
-
-function summarise(value: unknown, properties: number): string {
-	if (Array.isArray(value)) {
-		if (value.length === 0) return "An empty list.";
-		return value.every(isObject)
-			? `A list of ${count(value.length, "object")}.`
-			: `A list of ${count(value.length, "item")}.`;
-	}
-	if (!isObject(value)) return `A single value: ${describe(value)}.`;
-	const top = Object.keys(value).length;
-	if (top === 0) return "An empty object.";
-	const properly = count(top, "property", "properties");
-	return properties > top
-		? `An object with ${properly} at the top and ${formatNumber(properties)} in total.`
-		: `An object with ${properly}.`;
 }
 
 function explainJson(text: string): Explanation {
 	const result = formatJson(text);
-	if (!result.ok) {
-		const { offset, title, help, hint } = result.error;
-		const line = countLines(text.slice(0, offset));
-		const lineStart = text.lastIndexOf("\n", offset - 1) + 1;
-		const place =
-			offset - lineStart > 200
-				? `line ${formatNumber(line)}, character ${formatNumber(offset - lineStart + 1)}`
-				: `line ${formatNumber(line)}`;
-		return {
-			type: "json",
-			summary: `But ${place} has a mistake, so it can't be read.`,
-			sections: [
-				{
-					kind: "problem",
-					title: "The problem",
-					strong: `${title} on ${place}.`,
-					text: help,
-					excerpt: excerpt(text, offset),
-				},
-				glance(basics(text)),
-			],
-			outputs: [
-				{
-					title: "As pasted",
-					text,
-					language: "json",
-					error: { line, message: hint },
-				},
-			],
-		};
-	}
+	if (!result.ok) return explainMistake("json", "json", text, result.error);
 
 	// Only used to describe the data; what's shown comes from the original text.
 	const value: unknown = JSON.parse(text);
@@ -238,11 +68,7 @@ function explainJson(text: string): Explanation {
 		sections: [
 			glance([
 				...basics(text),
-				{ label: "Properties", value: formatNumber(result.properties) },
-				{
-					label: "Deepest nesting",
-					value: count(result.depth, "level"),
-				},
+				...shapeFacts(result.properties, result.depth),
 			]),
 			...describeInside(value),
 		],
@@ -250,18 +76,6 @@ function explainJson(text: string): Explanation {
 			{ title: "Formatted", text: result.formatted, language: "json" },
 		],
 	};
-}
-
-function excerpt(
-	text: string,
-	offset: number,
-): [before: string, at: string, after: string] {
-	const tidy = (part: string) => part.replace(/\s+/g, " ");
-	return [
-		tidy(text.slice(Math.max(0, offset - 24), offset)),
-		text.charAt(offset),
-		tidy(text.slice(offset + 1, offset + 25)),
-	];
 }
 
 // JWT
@@ -430,11 +244,11 @@ function describeLifetime(
 
 // Base64
 
-function explainBase64(
+async function explainBase64(
 	text: string,
 	now: number,
 	timeZone?: string,
-): Explanation {
+): Promise<Explanation> {
 	const decoded = decodeBase64(text.trim());
 	if (!decoded)
 		return notReadable(
@@ -471,7 +285,7 @@ function explainBase64(
 		};
 	}
 
-	const inner = explain(decoded.text, { now, timeZone });
+	const inner = await explain(decoded.text, { now, timeZone });
 	const label = TYPES[inner.type];
 	return {
 		type: "base64",
@@ -479,7 +293,7 @@ function explainBase64(
 		summary: inner.summary,
 		sections: [encoding(label.replace(/^a /, "")), ...inner.sections],
 		outputs: inner.outputs.map((output) =>
-			output.title === "Formatted" || output.title === "Text"
+			["Formatted", "Content", "Text"].includes(output.title)
 				? { ...output, title: "Decoded content" }
 				: output,
 		),
@@ -514,7 +328,7 @@ function explainText(text: string, alternative?: DataType): Explanation {
 		type: "text",
 		alternative,
 		summary: alternative
-			? `It could be ${TYPES[alternative]}, but it reads more like ordinary text.`
+			? `It could be ${TYPES[alternative]}, but not clearly enough to be sure.`
 			: "It doesn't match any data format.",
 		sections: [
 			glance([
@@ -524,15 +338,5 @@ function explainText(text: string, alternative?: DataType): Explanation {
 			]),
 		],
 		outputs: [{ title: "Text", text, language: "text" }],
-	};
-}
-
-/** Milestone 2 replaces this with real explanations for YAML, TOML, XML and CSV. */
-function explainLater(text: string, type: DataType): Explanation {
-	return {
-		type,
-		summary: `Dataxplain can recognise ${TYPES[type]}, but can't explain or format it yet.`,
-		sections: [glance(basics(text))],
-		outputs: [{ title: "As pasted", text, language: "text" }],
 	};
 }

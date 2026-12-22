@@ -1,7 +1,9 @@
 import { looksLikeBase64 } from "./base64";
+import { guessDelimiter, readRows } from "./csv";
 import { formatJson } from "./json";
 import { readJwt } from "./jwt";
 import type { DataType } from "./types";
+import { formatXml } from "./xml";
 
 export interface Detection {
 	type: DataType;
@@ -22,7 +24,8 @@ export function detect(source: string): Detection {
 	const text = source.trim();
 	if (text === "") return { type: "text" };
 	if (readJwt(text)) return { type: "jwt" };
-	if (looksLikeXml(text)) return { type: "xml" };
+	const xml = looksLikeXml(text);
+	if (xml === "yes") return { type: "xml" };
 	if (looksLikeBase64(text)) return { type: "base64" };
 
 	const sample = text.split("\n", SAMPLE_LINES).map((line) => line.trimEnd());
@@ -34,6 +37,7 @@ export function detect(source: string): Detection {
 	if (yaml === "yes") return { type: "yaml" };
 	const csv = looksLikeCsv(sample);
 	if (csv === "yes") return { type: "csv" };
+	if (xml === "maybe") return { type: "text", alternative: "xml" };
 	if (yaml === "maybe") return { type: "text", alternative: "yaml" };
 	if (csv === "maybe") return { type: "text", alternative: "csv" };
 	return { type: "text" };
@@ -47,26 +51,14 @@ function looksLikeJson(text: string): boolean {
 	return text.length > 1 && text.startsWith('"') && formatJson(text).ok;
 }
 
-/** True when tags are balanced, which rules out most HTML and all prose. */
-function looksLikeXml(text: string): boolean {
-	if (!/^<[\w?!]/.test(text) || !text.endsWith(">")) return false;
-	if (/^<\?xml\s/.test(text)) return true;
-	const tags =
-		/<!--[\s\S]*?-->|<!\[CDATA\[[\s\S]*?\]\]>|<\?[\s\S]*?\?>|<![^>]*>|<(\/?)([\p{L}_][\p{L}\p{N}_:.-]*)(?:"[^"]*"|'[^']*'|[^'">])*>/gu;
-	const open: string[] = [];
-	let elements = 0;
-	for (const [tag, slash, name] of text.matchAll(tags)) {
-		if (!name) continue;
-		if (slash) {
-			if (open.pop() !== name) return false;
-		} else {
-			// Only one element can be at the top.
-			if (open.length === 0 && elements > 0) return false;
-			elements++;
-			if (!tag.endsWith("/>")) open.push(name);
-		}
-	}
-	return elements > 0 && open.length === 0;
+const LOOKS_TAGGED = /^<[\p{L}_?!][\s\S]*>$/u;
+
+/** Well-formed XML only, which rules out most HTML and all prose. */
+function looksLikeXml(text: string): Likelihood {
+	if (!LOOKS_TAGGED.test(text)) return "no";
+	// Broken XML that says it is XML still counts, so its mistake can be explained.
+	if (/^<\?xml\s/.test(text) || formatXml(text).ok) return "yes";
+	return /^<!doctype html|^<html/i.test(text) ? "no" : "maybe";
 }
 
 const TOML_HEADER = /^\[{1,2}\s*[\w."' -]+\s*\]{1,2}\s*(?:#.*)?$/;
@@ -118,6 +110,8 @@ const YAML_PAIR =
 function looksLikeYaml(lines: string[]): Likelihood {
 	let marker = false;
 	let nested = false;
+	/** Not allowed in YAML, but a common mistake that is worth explaining. */
+	let hasTabs = false;
 	let names = 0;
 	/** Names that people write in data rather than in prose. */
 	let dataNames = 0;
@@ -135,7 +129,7 @@ function looksLikeYaml(lines: string[]): Likelihood {
 		if (block >= 0 && indent > block) continue;
 		block = -1;
 		if (text.startsWith("#")) continue;
-		if (line.slice(0, indent).includes("\t")) return "no";
+		if (line.slice(0, indent).includes("\t")) hasTabs = true;
 		if (/^---(?:\s|$)/.test(line)) {
 			marker = true;
 			continue;
@@ -171,6 +165,7 @@ function looksLikeYaml(lines: string[]): Likelihood {
 
 	if (names === 0) return items > 1 ? "maybe" : "no";
 	const plausible = dataNames > 0 && oddNames * 2 <= names;
+	if (hasTabs) return plausible && nested ? "maybe" : "no";
 	if (plausible && nested) return "yes";
 	if (oddNames === 0 && (marker || (names > 1 && dataNames * 2 >= names)))
 		return "yes";
@@ -178,48 +173,31 @@ function looksLikeYaml(lines: string[]): Likelihood {
 }
 
 function looksLikeCsv(lines: string[]): Likelihood {
-	const rows = lines.filter((line) => line !== "");
-	const [first = ""] = rows;
-	if (rows.length < 2 || /^\s*\|/.test(first)) return "no";
-	let best: Likelihood = "no";
-	for (const delimiter of ["\t", ",", ";", "|"]) {
-		const columns = splitRow(first, delimiter);
-		if (columns.length < 2) continue;
-		if (!haveSameColumns(lines, delimiter, columns.length)) continue;
-		// "Hello, world" and "a;" are prose and code rather than columns.
-		const isSpaced = rows.every((row) => row.includes(`${delimiter} `));
-		const isTrailing = rows.every((row) => row.endsWith(delimiter));
-		const isThin = columns.length === 2 && rows.length === 2;
-		if (isTrailing && columns.length === 2) continue;
-		if (delimiter === "\t" || (!isSpaced && !(isThin && /\s/.test(first))))
-			return "yes";
-		best = "maybe";
-	}
-	return best;
-}
-
-function haveSameColumns(
-	lines: string[],
-	delimiter: string,
-	expected: number,
-): boolean {
-	// Quoted cells may contain line breaks, so join lines until quotes are balanced.
-	let pending = "";
-	for (const line of lines) {
-		const row = pending === "" ? line : `${pending}\n${line}`;
-		if (row === "") continue;
-		if ((row.split('"').length - 1) % 2 === 1) {
-			if (row.length > 100_000) return false;
-			pending = row;
-			continue;
-		}
-		pending = "";
-		if (splitRow(row, delimiter).length !== expected) return false;
-	}
+	const text = lines.join("\n");
+	const first = lines.find((line) => line !== "") ?? "";
+	if (first.startsWith("|")) return "no";
+	const delimiter = guessDelimiter(text);
+	const widths: number[] = [];
+	const reader = readRows(text, delimiter);
+	let next = reader.next();
+	for (; !next.done; next = reader.next())
+		widths.push(next.value.cells.length);
 	// A cell can still be open where the sample was cut.
-	return pending === "" || lines.length === SAMPLE_LINES;
-}
+	if (next.value !== true && lines.length < SAMPLE_LINES) return "no";
 
-function splitRow(row: string, delimiter: string): string[] {
-	return row.replace(/"(?:[^"]|"")*"/g, "").split(delimiter);
+	const [columns = 0] = widths;
+	if (columns < 2 || widths.length < 2) return "no";
+	const even = widths.filter((width) => width === columns).length;
+	if (even < widths.length)
+		return columns > 2 && widths.length > 3 && even / widths.length >= 0.8
+			? "maybe"
+			: "no";
+	if (delimiter === "\t") return "yes";
+	// "Hello, world" and "a;" are prose and code rather than columns.
+	const rows = lines.filter((line) => line !== "");
+	if (columns === 2 && rows.every((row) => row.endsWith(delimiter)))
+		return "no";
+	const isSpaced = rows.every((row) => row.includes(`${delimiter} `));
+	const isThin = columns === 2 && widths.length === 2 && /\s/.test(first);
+	return isSpaced || isThin ? "maybe" : "yes";
 }

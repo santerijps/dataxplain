@@ -38,10 +38,11 @@ async function answer({
 	const text = typeof source === "string" ? source : await source.text();
 	if (text.trim() === "") return { ok: false, reason: "empty" };
 	if (text.includes("\0")) return { ok: false, reason: "binary" };
-	const explanation = explain(text, { type });
+	const explanation = await explain(text, { type });
 	const outputs = explanation.outputs.map((output) => ({
 		...output,
-		lineStarts: findLines(output.text),
+		// A table finds its own rows.
+		lineStarts: output.table ? new Uint32Array() : findLines(output.text),
 	}));
 	return { ok: true, source: text, explanation: { ...explanation, outputs } };
 }

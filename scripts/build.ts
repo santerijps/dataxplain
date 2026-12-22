@@ -9,7 +9,9 @@ const POLICY = [
 	"script-src 'self'",
 	"style-src 'self'",
 	"img-src 'self'",
-	"worker-src 'self'",
+	// The worker is started from a blob, so that this policy applies to it too.
+	// The blob then loads the real file, which counts as our own address.
+	"worker-src 'self' blob:",
 	"connect-src 'self'",
 	"base-uri 'none'",
 	"form-action 'none'",
@@ -24,9 +26,11 @@ const worker = await Bun.build({
 	outdir,
 	target: "browser",
 	minify: true,
+	// Readers for some types are separate files, downloaded when needed.
+	splitting: true,
 	naming: "[name]-[hash].[ext]",
 });
-const workerFile = worker.outputs[0];
+const workerFile = worker.outputs.find(({ kind }) => kind === "entry-point");
 if (!workerFile) throw new Error("The worker was not built");
 
 await Bun.build({

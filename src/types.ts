@@ -52,13 +52,42 @@ interface ProblemSection {
 	excerpt?: [before: string, at: string, after: string];
 }
 
+interface ColumnsSection {
+	kind: "columns";
+	title: string;
+	columns: { name: string; type: string; blank: string }[];
+	/** How many columns were left out of the list. */
+	more: number;
+}
+
 export type Section =
-	FactsSection | LifetimeSection | NoteSection | ProblemSection;
+	| ColumnsSection
+	| FactsSection
+	| LifetimeSection
+	| NoteSection
+	| ProblemSection;
+
+export type Language = "json" | "yaml" | "toml" | "xml" | "text";
+
+export interface Column {
+	name: string;
+	/** Length of the longest cell. */
+	width: number;
+}
+
+/** Cells are read from the text when they are drawn, which keeps huge tables fast. */
+export interface Table {
+	columns: Column[];
+	delimiter: string;
+	/** Where each row starts in the text. */
+	rowStarts: Uint32Array<ArrayBuffer>;
+}
 
 export interface Output {
 	title: string;
 	text: string;
-	language: "json" | "text";
+	language: Language;
+	table?: Table;
 	error?: { line: number; message: string };
 }
 

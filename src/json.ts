@@ -1,17 +1,9 @@
+import type { Mistake } from "./describe";
+
 /**
  * Checks and formats JSON from its original text. `JSON.parse` followed by
  * `JSON.stringify` would silently round large numbers and drop repeated names.
  */
-
-export interface JsonError {
-	offset: number;
-	/** What is wrong, without a full stop. */
-	title: string;
-	/** Why, and how to fix it. */
-	help: string;
-	/** Shown beside the line itself. */
-	hint: string;
-}
 
 export interface JsonFormatted {
 	ok: true;
@@ -20,7 +12,7 @@ export interface JsonFormatted {
 	depth: number;
 }
 
-export type JsonResult = JsonFormatted | { ok: false; error: JsonError };
+export type JsonResult = JsonFormatted | { ok: false; error: Mistake };
 
 type Expecting =
 	| "value"
@@ -47,7 +39,7 @@ const matchAt = (pattern: RegExp, source: string, at: number) => {
 };
 
 /** Returns the end of the string that starts at `start`, or what is wrong with it. */
-function readString(source: string, start: number): number | JsonError {
+function readString(source: string, start: number): number | Mistake {
 	for (let i = start + 1; i < source.length; i++) {
 		const code = source.charCodeAt(i);
 		if (code === 0x22) return i + 1;

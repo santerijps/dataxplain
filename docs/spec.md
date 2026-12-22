@@ -55,20 +55,22 @@ After v1: OpenAPI specs, then `.http` / `.rest` files.
 
 ## Key decisions
 
-| Decision                                                               | Why                                                            |
-| ---------------------------------------------------------------------- | -------------------------------------------------------------- |
-| Browser only, with a content security policy blocking outside requests | Enforces the promise that pasted data stays in the browser     |
-| Parse in a web worker                                                  | The page stays responsive with large pastes                    |
-| Load each parser on demand                                             | Keeps the first load tiny                                      |
-| Format JSON from its original text                                     | `JSON.parse` silently rounds large numbers, such as 64-bit IDs |
-| Strict detection, falling back to plain text                           | A confident wrong answer is the worst outcome                  |
-| System fonts                                                           | No font download, no layout shift                              |
+| Decision                                                                    | Why                                                                         |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Browser only, with a content security policy blocking outside requests      | Enforces the promise that pasted data stays in the browser                  |
+| Start the worker from a blob address                                        | Otherwise the security policy doesn't apply to the code that reads the data |
+| Parse in a web worker                                                       | The page stays responsive with large pastes                                 |
+| Load each parser on demand                                                  | Keeps the first load tiny                                                   |
+| Format JSON and XML from their original text; show YAML and TOML as written | Rewriting can round large numbers, drop comments or change values           |
+| Strict detection, falling back to plain text                                | A confident wrong answer is the worst outcome                               |
+| System fonts                                                                | No font download, no layout shift                                           |
 
 ## Stack
 
 - Bun 1.5, TypeScript, Preact, vanilla CSS. No server, no database.
-- `yaml`, `smol-toml`, `papaparse` and `fast-xml-parser`, each loaded on demand. JSON, JWT,
-  Base64 and highlighting are our own code.
+- `js-yaml` and `smol-toml`, each loaded on demand. JSON, XML, CSV, JWT, Base64 and highlighting
+  are our own code. (Milestone 2 replaced `yaml` with `js-yaml`, which is about 7 times faster, and
+  dropped `papaparse` and `fast-xml-parser`, which weren't needed.)
 - GitHub Pages for hosting, with a service worker for offline use.
 - `localStorage` for settings only, with keys prefixed `dataxplain:`.
 

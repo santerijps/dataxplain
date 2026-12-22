@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import { type DataType, type Fact, type Section, TYPES } from "./types";
+import { TableViewer } from "./table";
 import { Viewer } from "./viewer";
 import type { ReadyExplanation } from "./worker";
 
@@ -64,9 +65,17 @@ export function Result({ explanation, onPickType }: ResultProps) {
 					))}
 				</div>
 				<div>
-					{outputs.map((output) => (
-						<Viewer key={output.title} output={output} />
-					))}
+					{outputs.map((output) =>
+						output.table ? (
+							<TableViewer
+								key={output.title}
+								output={output}
+								table={output.table}
+							/>
+						) : (
+							<Viewer key={output.title} output={output} />
+						),
+					)}
 				</div>
 			</div>
 		</>
@@ -79,6 +88,34 @@ function SectionBody({ section }: { section: Section }) {
 			return <Facts facts={section.facts} />;
 		case "claims":
 			return <Facts facts={section.facts} class="claims" />;
+		case "columns":
+			return (
+				<table class="columns">
+					<thead>
+						<tr>
+							<th scope="col">Name</th>
+							<th scope="col">Type</th>
+							<th scope="col">Blank</th>
+						</tr>
+					</thead>
+					<tbody>
+						{section.columns.map(({ name, type, blank }, i) => (
+							<tr key={i}>
+								<td>
+									<code>{name}</code>
+								</td>
+								<td>{type}</td>
+								<td>{blank}</td>
+							</tr>
+						))}
+						{section.more > 0 && (
+							<tr>
+								<td colSpan={3}>And {section.more} more</td>
+							</tr>
+						)}
+					</tbody>
+				</table>
+			);
 		case "lifetime":
 			return (
 				<>

@@ -3,8 +3,8 @@
 Paste some data and see right away what it is and what's in it. Everything happens in your
 browser: nothing you paste is uploaded or saved.
 
-Explained today: JSON, JWT, Base64 and plain text. YAML, TOML, XML and CSV are recognised, with
-explanations coming next. See [docs/spec.md](docs/spec.md) for the plan and
+Understands JSON, YAML, TOML, XML, CSV, JWT, Base64 and plain text. Converting between formats is
+next. See [docs/spec.md](docs/spec.md) for the plan and
 [docs/design](docs/design/index.html) for the screens.
 
 ## Development
