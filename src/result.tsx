@@ -22,6 +22,7 @@ export function Result({ source, explanation, onPickType }: ResultProps) {
 		sections,
 		outputs,
 		conversion,
+		api,
 	} = explanation;
 	const [first] = outputs;
 	const heading = useRef<HTMLHeadingElement>(null);
@@ -80,6 +81,7 @@ export function Result({ source, explanation, onPickType }: ResultProps) {
 							source={conversion.source ?? source}
 							conversion={conversion}
 							original={first}
+							api={api}
 						/>
 					) : (
 						outputs.map((output) => (
@@ -147,6 +149,17 @@ function SectionBody({ section }: { section: Section }) {
 					<Facts facts={section.facts} />
 				</>
 			);
+		case "fixes":
+			return (
+				<ul class="fixes">
+					{section.fixes.map(({ name, text }) => (
+						<li key={name + text}>
+							<code>{name}</code> {text}
+						</li>
+					))}
+					{section.more > 0 && <li>And {section.more} more.</li>}
+				</ul>
+			);
 		case "note":
 			return (
 				<p class="note">
@@ -174,13 +187,13 @@ function SectionBody({ section }: { section: Section }) {
 function Facts({ facts, class: className }: { facts: Fact[]; class?: string }) {
 	return (
 		<dl class={className}>
-			{facts.map(({ label, value, raw, isName }) => (
+			{facts.map(({ label, value, raw, isName, isCode }) => (
 				<div key={raw ?? label}>
 					<dt>
 						{isName ? <code>{label}</code> : label}
 						{raw && <code class="raw">{raw}</code>}
 					</dt>
-					<dd>{value}</dd>
+					<dd>{isCode ? <code>{value}</code> : value}</dd>
 				</div>
 			))}
 		</dl>

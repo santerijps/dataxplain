@@ -4,6 +4,7 @@ export const TYPES = {
 	toml: "TOML",
 	xml: "XML",
 	csv: "CSV",
+	openapi: "an OpenAPI spec",
 	jwt: "a JWT",
 	base64: "Base64",
 	text: "plain text",
@@ -18,6 +19,8 @@ export interface Fact {
 	raw?: string;
 	/** The label is a name from the data, not our own wording. */
 	isName?: boolean;
+	/** The value is something to copy or type, such as an address. */
+	isCode?: boolean;
 }
 
 interface FactsSection {
@@ -60,9 +63,23 @@ interface ColumnsSection {
 	more: number;
 }
 
+export interface Fix {
+	name: string;
+	text: string;
+}
+
+interface FixesSection {
+	kind: "fixes";
+	title: string;
+	fixes: Fix[];
+	/** How many were left out of the list. */
+	more: number;
+}
+
 export type Section =
 	| ColumnsSection
 	| FactsSection
+	| FixesSection
 	| LifetimeSection
 	| NoteSection
 	| ProblemSection;
@@ -91,6 +108,60 @@ export interface Output {
 	error?: { line: number; message: string };
 }
 
+// OpenAPI
+
+/** A piece of a type's description. Some can be opened to see their fields. */
+export interface ApiTypePart {
+	text: string;
+	/** Where the fields of a named type are found. */
+	reference?: string;
+	/** The fields of a type without a name. */
+	fields?: ApiField[];
+}
+
+export interface ApiField {
+	name: string;
+	type: ApiTypePart[];
+	note: string;
+}
+
+export interface ApiBody {
+	type: ApiTypePart[];
+	/** In words, such as "JSON" or "a form". */
+	formats: string[];
+}
+
+export interface ApiAnswer {
+	/** Empty for the answer that covers everything else. */
+	code: string;
+	name: string;
+	type: ApiTypePart[];
+	note: string;
+}
+
+export interface ApiEndpoint {
+	method: string;
+	path: string;
+	title: string;
+	about: string;
+	isOutdated: boolean;
+	signIn: string;
+	parameters: ApiField[];
+	send: ApiBody[];
+	answers: ApiAnswer[];
+}
+
+export interface ApiGroup {
+	name: string;
+	endpoints: ApiEndpoint[];
+}
+
+export interface Api {
+	groups: ApiGroup[];
+	/** The fields of named types, which can refer to each other. */
+	types: Map<string, ApiField[]>;
+}
+
 /** The types that can be converted to each other. */
 export const FORMATS = ["json", "yaml", "toml", "csv"] as const;
 export type Format = (typeof FORMATS)[number];
@@ -114,4 +185,6 @@ export interface Explanation {
 	outputs: Output[];
 	/** Missing when the data can't be converted at all. */
 	conversion?: Convertible;
+	/** Shown first, if the data describes an API. */
+	api?: Api;
 }

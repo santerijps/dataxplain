@@ -27,6 +27,7 @@ import {
 	glance,
 	type Mistake,
 	measure,
+	type Read,
 	shapeFacts,
 	summarise,
 } from "./describe";
@@ -88,13 +89,20 @@ function readMistake(error: YAMLException, text: string): Mistake {
 	return { offset, title, help, hint };
 }
 
-export function explainYaml(text: string): Explanation {
+export function explainYaml(text: string): Read {
 	let documents: unknown[];
 	try {
 		documents = loadAll(text);
 	} catch (error) {
 		if (!(error instanceof YAMLException)) throw error;
-		return explainMistake("yaml", "yaml", text, readMistake(error, text));
+		return {
+			explanation: explainMistake(
+				"yaml",
+				"yaml",
+				text,
+				readMistake(error, text),
+			),
+		};
 	}
 
 	const isSingle = documents.length <= 1;
@@ -102,7 +110,7 @@ export function explainYaml(text: string): Explanation {
 	const sizes = documents.map(measure);
 	const properties = sizes.reduce((sum, size) => sum + size.properties, 0);
 	const depth = Math.max(0, ...sizes.map((size) => size.depth));
-	return {
+	const explanation: Explanation = {
 		type: "yaml",
 		summary: isSingle
 			? summarise(value, properties)
@@ -122,6 +130,7 @@ export function explainYaml(text: string): Explanation {
 		// Shown as written: rewriting could lose comments or change values.
 		outputs: [{ title: "Content", text, language: "yaml" }],
 	};
+	return { explanation, value };
 }
 
 // Reading for conversion, which keeps numbers and the order of names as written
