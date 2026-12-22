@@ -650,3 +650,50 @@ td {
 		gap: 3.5rem;
 	}
 }
+
+/* Phones held sideways: keeps the buttons in view. */
+@media (max-height: 30rem) {
+	.top {
+		min-height: 3.5rem;
+	}
+
+	.empty {
+		gap: 0.625rem;
+	}
+
+	.empty h1 {
+		padding-top: 0;
+		font-size: 1.5rem;
+	}
+
+	.empty textarea {
+		min-height: 6rem;
+	}
+}
+
+/* High contrast modes replace our colors, so these need another way to show. */
+@media (forced-colors: active) {
+	.lead select {
+		appearance: auto;
+		border: 1px solid;
+		background: none;
+	}
+
+	.formats button:not([aria-pressed="true"]) {
+		border-color: Canvas;
+	}
+
+	.formats button[aria-pressed="true"] {
+		border-top-color: Canvas;
+	}
+
+	.lifetime i {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+
+	.line.wrong {
+		outline: 1px solid;
+		outline-offset: -1px;
+	}
+}
