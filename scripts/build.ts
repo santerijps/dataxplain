@@ -1,0 +1,57 @@
+import { rm } from "node:fs/promises";
+import { basename } from "node:path";
+
+const outdir = "./dist";
+
+// Keeps pasted data in the browser: the page can only talk to its own origin.
+const POLICY = [
+	"default-src 'none'",
+	"script-src 'self'",
+	"style-src 'self'",
+	"img-src 'self'",
+	"worker-src 'self'",
+	"connect-src 'self'",
+	"base-uri 'none'",
+	"form-action 'none'",
+].join("; ");
+
+await rm(outdir, { recursive: true, force: true });
+
+// Bun doesn't bundle web workers referenced from HTML, so build the worker first
+// and pass its hashed name to the page.
+const worker = await Bun.build({
+	entrypoints: ["./src/worker.ts"],
+	outdir,
+	target: "browser",
+	minify: true,
+	naming: "[name]-[hash].[ext]",
+});
+const workerFile = worker.outputs[0];
+if (!workerFile) throw new Error("The worker was not built");
+
+await Bun.build({
+	entrypoints: ["./src/index.html"],
+	outdir,
+	target: "browser",
+	minify: true,
+	define: { WORKER_URL: JSON.stringify(`./${basename(workerFile.path)}`) },
+});
+
+const page = `${outdir}/index.html`;
+const charset = /<meta charset="utf-8"\s*\/?>/i;
+const html = await Bun.file(page).text();
+if (!charset.test(html)) throw new Error("Can't find where to add the policy");
+await Bun.write(
+	page,
+	html.replace(
+		charset,
+		(tag) =>
+			`${tag}<meta http-equiv="Content-Security-Policy" content="${POLICY}">`,
+	),
+);
+
+for (const path of new Bun.Glob("*").scanSync(outdir)) {
+	const bytes = await Bun.file(`${outdir}/${path}`).bytes();
+	const gzipped = (Bun.gzipSync(bytes).length / 1024).toFixed(1);
+	console.log(`${path}  ${gzipped} KB compressed`);
+}

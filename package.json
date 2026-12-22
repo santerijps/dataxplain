@@ -1,0 +1,16 @@
+{
+	"name": "dataxplain",
+	"private": true,
+	"type": "module",
+	"packageManager": "bun@1.5.0",
+	"scripts": {
+		"dev": "bun ./scripts/dev.ts",
+		"build": "bun ./scripts/build.ts"
+	},
+	"dependencies": {
+		"preact": "^11.3.0"
+	},
+	"devDependencies": {
+		"@types/bun": "^1.5.0"
+	}
+}

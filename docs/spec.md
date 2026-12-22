@@ -1,6 +1,6 @@
 # Dataxplain: v1 spec
 
-Status: plan agreed 2026-12-22. Designs awaiting approval; no app code until then.
+Status: plan agreed 2026-12-22. Designs approved the same day.
 
 ## Problem
 
@@ -12,16 +12,16 @@ someone else's server.
 
 ## Scope
 
-| Type       | Facts shown (besides size and lines)                                                   |
-| ---------- | -------------------------------------------------------------------------------------- |
-| JSON       | Properties, nesting depth, array lengths, value types                                  |
-| YAML       | Same as JSON, plus number of documents                                                 |
-| TOML       | Same as JSON, plus number of tables                                                    |
-| XML        | Root element, elements, attributes, depth, namespaces                                  |
-| CSV / TSV  | Rows, columns, delimiter, type and blanks per column                                   |
-| JWT        | Algorithm, claims in plain words, issued and expiry times, "signature not verified"    |
-| Base64     | Encoded and decoded size, then the decoded content explained                           |
-| Plain text | Characters, words, lines                                                               |
+| Type       | Facts shown (besides size and lines)                                                |
+| ---------- | ----------------------------------------------------------------------------------- |
+| JSON       | Properties, nesting depth, array lengths, value types                               |
+| YAML       | Same as JSON, plus number of documents                                              |
+| TOML       | Same as JSON, plus number of tables                                                 |
+| XML        | Root element, elements, attributes, depth, namespaces                               |
+| CSV / TSV  | Rows, columns, delimiter, type and blanks per column                                |
+| JWT        | Algorithm, claims in plain words, issued and expiry times, "signature not verified" |
+| Base64     | Encoded and decoded size, then the decoded content explained                        |
+| Plain text | Characters, words, lines                                                            |
 
 For every type:
 
@@ -55,14 +55,14 @@ After v1: OpenAPI specs, then `.http` / `.rest` files.
 
 ## Key decisions
 
-| Decision                                                        | Why                                                                  |
-| --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| Browser only, with a content security policy blocking outside requests | Enforces the promise that pasted data stays in the browser    |
-| Parse in a web worker                                           | The page stays responsive with large pastes                          |
-| Load each parser on demand                                      | Keeps the first load tiny                                            |
-| Format JSON from its original text                              | `JSON.parse` silently rounds large numbers, such as 64-bit IDs       |
-| Strict detection, falling back to plain text                    | A confident wrong answer is the worst outcome                        |
-| System fonts                                                    | No font download, no layout shift                                    |
+| Decision                                                               | Why                                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Browser only, with a content security policy blocking outside requests | Enforces the promise that pasted data stays in the browser     |
+| Parse in a web worker                                                  | The page stays responsive with large pastes                    |
+| Load each parser on demand                                             | Keeps the first load tiny                                      |
+| Format JSON from its original text                                     | `JSON.parse` silently rounds large numbers, such as 64-bit IDs |
+| Strict detection, falling back to plain text                           | A confident wrong answer is the worst outcome                  |
+| System fonts                                                           | No font download, no layout shift                              |
 
 ## Stack
 
@@ -76,11 +76,11 @@ After v1: OpenAPI specs, then `.http` / `.rest` files.
 
 One GitHub Actions workflow checks (`fmt`, `lint`, `check`, `test`), builds and deploys.
 
-| Trigger                                   | Check and build | Deploy          |
-| ----------------------------------------- | --------------- | --------------- |
-| Push to `main`                            | Yes             | Yes             |
-| Pull request                              | Yes             | No              |
-| Run manually (`workflow_dispatch`)        | Yes             | Yes, on `main`  |
+| Trigger                            | Check and build | Deploy         |
+| ---------------------------------- | --------------- | -------------- |
+| Push to `main`                     | Yes             | Yes            |
+| Pull request                       | Yes             | No             |
+| Run manually (`workflow_dispatch`) | Yes             | Yes, on `main` |
 
 - The deploy job must accept manual runs, not only `push` events. A manual run on another branch
   only checks and builds.

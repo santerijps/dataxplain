@@ -1,0 +1,135 @@
+import { useEffect, useRef } from "preact/hooks";
+import { type DataType, type Fact, type Section, TYPES } from "./types";
+import { Viewer } from "./viewer";
+import type { ReadyExplanation } from "./worker";
+
+interface ResultProps {
+	explanation: ReadyExplanation;
+	onPickType: (type: DataType) => void;
+}
+
+const typeNames = Object.entries(TYPES) as [DataType, string][];
+
+export function Result({ explanation, onPickType }: ResultProps) {
+	const { type, suffix, alternative, summary, sections, outputs } =
+		explanation;
+	const heading = useRef<HTMLHeadingElement>(null);
+
+	// Tells screen readers what was found, and lets the next paste work anywhere.
+	useEffect(() => heading.current?.focus(), []);
+
+	return (
+		<>
+			<h1 class="hidden" tabIndex={-1} ref={heading}>
+				This is {TYPES[type]} {suffix}
+			</h1>
+			<div class="lead">
+				<label for="type">This is</label>{" "}
+				<select
+					id="type"
+					aria-label="Data type"
+					value={type}
+					onChange={(event) =>
+						onPickType(event.currentTarget.value as DataType)
+					}
+				>
+					{typeNames.map(([value, name]) => (
+						<option key={value} value={value}>
+							{name}
+						</option>
+					))}
+				</select>{" "}
+				{suffix}
+			</div>
+			<p class="summary">{summary}</p>
+			{alternative && (
+				<div class="row alternative">
+					<p>Not right?</p>
+					<button
+						type="button"
+						class="button"
+						onClick={() => onPickType(alternative)}
+					>
+						Read it as {TYPES[alternative]}
+					</button>
+				</div>
+			)}
+			<div class="result">
+				<div>
+					{sections.map((section) => (
+						<section key={section.title}>
+							<h2>{section.title}</h2>
+							<SectionBody section={section} />
+						</section>
+					))}
+				</div>
+				<div>
+					{outputs.map((output) => (
+						<Viewer key={output.title} output={output} />
+					))}
+				</div>
+			</div>
+		</>
+	);
+}
+
+function SectionBody({ section }: { section: Section }) {
+	switch (section.kind) {
+		case "facts":
+			return <Facts facts={section.facts} />;
+		case "claims":
+			return <Facts facts={section.facts} class="claims" />;
+		case "lifetime":
+			return (
+				<>
+					<div class="lifetime" aria-hidden="true">
+						<div class="track">
+							<i style={{ width: `${section.filled * 100}%` }} />
+						</div>
+						<div class="ends">
+							<span>{section.start}</span>
+							<span>{section.end}</span>
+						</div>
+					</div>
+					<Facts facts={section.facts} />
+				</>
+			);
+		case "note":
+			return (
+				<p class="note">
+					<b>{section.strong}</b> {section.text}
+				</p>
+			);
+		case "problem":
+			return (
+				<div class="problem">
+					<p>
+						<b>{section.strong}</b> {section.text}
+					</p>
+					{section.excerpt && (
+						<code>
+							{section.excerpt[0]}
+							<mark>{section.excerpt[1]}</mark>
+							{section.excerpt[2]}
+						</code>
+					)}
+				</div>
+			);
+	}
+}
+
+function Facts({ facts, class: className }: { facts: Fact[]; class?: string }) {
+	return (
+		<dl class={className}>
+			{facts.map(({ label, value, raw, isName }) => (
+				<div key={raw ?? label}>
+					<dt>
+						{isName ? <code>{label}</code> : label}
+						{raw && <code class="raw">{raw}</code>}
+					</dt>
+					<dd>{value}</dd>
+				</div>
+			))}
+		</dl>
+	);
+}

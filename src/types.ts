@@ -1,0 +1,74 @@
+export const TYPES = {
+	json: "JSON",
+	yaml: "YAML",
+	toml: "TOML",
+	xml: "XML",
+	csv: "CSV",
+	jwt: "a JWT",
+	base64: "Base64",
+	text: "plain text",
+} as const;
+
+export type DataType = keyof typeof TYPES;
+
+export interface Fact {
+	label: string;
+	value: string;
+	/** The name used in the data itself, shown beside a plain-word label. */
+	raw?: string;
+	/** The label is a name from the data, not our own wording. */
+	isName?: boolean;
+}
+
+interface FactsSection {
+	kind: "facts" | "claims";
+	title: string;
+	facts: Fact[];
+}
+
+interface LifetimeSection {
+	kind: "lifetime";
+	title: string;
+	/** Share of the bar to fill, from 0 to 1. */
+	filled: number;
+	start: string;
+	end: string;
+	facts: Fact[];
+}
+
+interface NoteSection {
+	kind: "note";
+	title: string;
+	strong: string;
+	text: string;
+}
+
+interface ProblemSection {
+	kind: "problem";
+	title: string;
+	strong: string;
+	text: string;
+	/** The text around the mistake, with the offending part in the middle. */
+	excerpt?: [before: string, at: string, after: string];
+}
+
+export type Section =
+	FactsSection | LifetimeSection | NoteSection | ProblemSection;
+
+export interface Output {
+	title: string;
+	text: string;
+	language: "json" | "text";
+	error?: { line: number; message: string };
+}
+
+export interface Explanation {
+	type: DataType;
+	/** Follows the type in the headline, such as "containing JSON". */
+	suffix?: string;
+	/** Another type the data could reasonably be. */
+	alternative?: DataType;
+	summary: string;
+	sections: Section[];
+	outputs: Output[];
+}

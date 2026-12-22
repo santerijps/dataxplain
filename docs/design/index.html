@@ -1,161 +1,613 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<title>Dataxplain screen designs</title>
-<meta name="claude:search" content="Clickable screen designs for Dataxplain, a web app that recognises pasted data and explains it. Pick a screen (empty, JSON, YAML, TOML, XML, CSV, JWT, Base64, plain text, error, conversion, large paste) and view it at phone, tablet or desktop width in light or dark. Minimal white look with a yellow highlighter accent. A UI mock-up or prototype with palette and type scale.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Crect x='5' y='12' width='22' height='8' rx='2' fill='%23ffe156'/%3E%3Cpath d='M8 8h11M8 24h8' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 16h16' stroke='%2317181c' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E" type="image/svg+xml">
-<style>
-:root {
-	color-scheme: light dark;
-	--bg: light-dark(#ffffff, #17181c);
-	--ink: light-dark(#17181c, #f1f1ee);
-	--soft: light-dark(#5d616b, #a9acb5);
-	--line: light-dark(#e3e4e8, #33353c);
-	--edge: light-dark(#858994, #7d818c);
-	--mark: light-dark(#ffe156, #5e5410);
-	--mark-ink: light-dark(#17181c, #fff7cc);
-	--key: light-dark(#1f4fa8, #9cc0ff);
-	--str: light-dark(#0b6b57, #7ed6bd);
-	--num: light-dark(#9a3b00, #ffb27d);
-	--bad: light-dark(#b3261e, #ffa399);
-	--bad-bg: light-dark(#fdeceb, #44211f);
-	--sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-	--mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
-}
-:root[data-theme="light"] { color-scheme: light; }
-:root[data-theme="dark"] { color-scheme: dark; }
-* { box-sizing: border-box; min-width: 0; }
-body { margin: 0; background: light-dark(#d9dbe0, #08090b); color: var(--ink); font: 16px/1.5 var(--sans); }
-button, select, textarea { font: inherit; color: inherit; }
-button, select { cursor: pointer; }
-:focus-visible { outline: 3px solid var(--key); outline-offset: 2px; }
-.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+	<head>
+		<meta charset="utf-8" />
+		<title>Dataxplain screen designs</title>
+		<meta
+			name="claude:search"
+			content="Clickable screen designs for Dataxplain, a web app that recognises pasted data and explains it. Pick a screen (empty, JSON, YAML, TOML, XML, CSV, JWT, Base64, plain text, error, conversion, large paste) and view it at phone, tablet or desktop width in light or dark. Minimal white look with a yellow highlighter accent. A UI mock-up or prototype with palette and type scale."
+		/>
+		<meta name="viewport" content="width=device-width,initial-scale=1" />
+		<link
+			rel="icon"
+			href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317181c'/%3E%3Crect x='5' y='12' width='22' height='8' rx='2' fill='%23ffe156'/%3E%3Cpath d='M8 8h11M8 24h8' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3Cpath d='M8 16h16' stroke='%2317181c' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E"
+			type="image/svg+xml"
+		/>
+		<style>
+			:root {
+				color-scheme: light dark;
+				--bg: light-dark(#ffffff, #17181c);
+				--ink: light-dark(#17181c, #f1f1ee);
+				--soft: light-dark(#5d616b, #a9acb5);
+				--line: light-dark(#e3e4e8, #33353c);
+				--edge: light-dark(#858994, #7d818c);
+				--mark: light-dark(#ffe156, #5e5410);
+				--mark-ink: light-dark(#17181c, #fff7cc);
+				--key: light-dark(#1f4fa8, #9cc0ff);
+				--str: light-dark(#0b6b57, #7ed6bd);
+				--num: light-dark(#9a3b00, #ffb27d);
+				--bad: light-dark(#b3261e, #ffa399);
+				--bad-bg: light-dark(#fdeceb, #44211f);
+				--sans:
+					system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+				--mono:
+					ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono",
+					monospace;
+			}
+			:root[data-theme="light"] {
+				color-scheme: light;
+			}
+			:root[data-theme="dark"] {
+				color-scheme: dark;
+			}
+			* {
+				box-sizing: border-box;
+				min-width: 0;
+			}
+			body {
+				margin: 0;
+				background: light-dark(#d9dbe0, #08090b);
+				color: var(--ink);
+				font: 16px/1.5 var(--sans);
+			}
+			button,
+			select,
+			textarea {
+				font: inherit;
+				color: inherit;
+			}
+			button,
+			select {
+				cursor: pointer;
+			}
+			:focus-visible {
+				outline: 3px solid var(--key);
+				outline-offset: 2px;
+			}
+			.sr {
+				position: absolute;
+				width: 1px;
+				height: 1px;
+				overflow: hidden;
+				clip-path: inset(50%);
+			}
 
-/* Review controls: not part of the app */
-.review { display: flex; flex-wrap: wrap; gap: 10px 24px; align-items: center; padding: 12px 16px; font-size: 14px; }
-.review label { display: flex; gap: 8px; align-items: center; }
-.review select { min-height: 44px; font-size: 16px; padding-inline: 10px; border: 1px solid var(--edge); border-radius: 8px; background: var(--bg); }
-.note { margin: 0; flex: 1 1 260px; }
-.stage { padding: 0 16px 32px; }
-.device { container-type: inline-size; margin-inline: auto; max-width: 100%; background: var(--bg); border-radius: 12px; overflow: clip; }
+			/* Review controls: not part of the app */
+			.review {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px 24px;
+				align-items: center;
+				padding: 12px 16px;
+				font-size: 14px;
+			}
+			.review label {
+				display: flex;
+				gap: 8px;
+				align-items: center;
+			}
+			.review select {
+				min-height: 44px;
+				font-size: 16px;
+				padding-inline: 10px;
+				border: 1px solid var(--edge);
+				border-radius: 8px;
+				background: var(--bg);
+			}
+			.note {
+				margin: 0;
+				flex: 1 1 260px;
+			}
+			.stage {
+				padding: 0 16px 32px;
+			}
+			.device {
+				container-type: inline-size;
+				margin-inline: auto;
+				max-width: 100%;
+				background: var(--bg);
+				border-radius: 12px;
+				overflow: clip;
+			}
 
-/* App */
-.app { display: flex; flex-direction: column; min-height: 780px; padding: 0 20px; }
-.top { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
-.brand { font-weight: 650; letter-spacing: -.01em; display: flex; gap: 10px; align-items: center; }
-.brand svg { width: 24px; height: 24px; }
-.btn { min-height: 44px; padding: 0 16px; border: 1px solid var(--edge); border-radius: 8px; background: transparent; font-weight: 550; font-size: 15px; }
-.btn:hover { border-color: var(--ink); }
-.btn.main { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.foot { padding-block: 20px; color: var(--soft); font-size: 14px; margin-top: auto; }
+			/* App */
+			.app {
+				display: flex;
+				flex-direction: column;
+				min-height: 780px;
+				padding: 0 20px;
+			}
+			.top {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				gap: 16px;
+				min-height: 64px;
+			}
+			.brand {
+				font-weight: 650;
+				letter-spacing: -0.01em;
+				display: flex;
+				gap: 10px;
+				align-items: center;
+			}
+			.brand svg {
+				width: 24px;
+				height: 24px;
+			}
+			.btn {
+				min-height: 44px;
+				padding: 0 16px;
+				border: 1px solid var(--edge);
+				border-radius: 8px;
+				background: transparent;
+				font-weight: 550;
+				font-size: 15px;
+			}
+			.btn:hover {
+				border-color: var(--ink);
+			}
+			.btn.main {
+				background: var(--ink);
+				color: var(--bg);
+				border-color: var(--ink);
+			}
+			.foot {
+				padding-block: 20px;
+				color: var(--soft);
+				font-size: 14px;
+				margin-top: auto;
+			}
 
-.empty { flex: 1; display: flex; flex-direction: column; gap: 20px; }
-.empty label { font-size: 32px; line-height: 1.1; font-weight: 650; letter-spacing: -.025em; padding-top: 24px; }
-.empty textarea { flex: 1; min-height: 260px; width: 100%; resize: none; padding: 20px; font: 16px/1.6 var(--mono); background: transparent; border: 1.5px solid var(--edge); border-radius: 12px; }
-.empty textarea::placeholder { color: var(--soft); opacity: 1; }
-.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.row p { margin: 0; color: var(--soft); }
+			.empty {
+				flex: 1;
+				display: flex;
+				flex-direction: column;
+				gap: 20px;
+			}
+			.empty label {
+				font-size: 32px;
+				line-height: 1.1;
+				font-weight: 650;
+				letter-spacing: -0.025em;
+				padding-top: 24px;
+			}
+			.empty textarea {
+				flex: 1;
+				min-height: 260px;
+				width: 100%;
+				resize: none;
+				padding: 20px;
+				font: 16px/1.6 var(--mono);
+				background: transparent;
+				border: 1.5px solid var(--edge);
+				border-radius: 12px;
+			}
+			.empty textarea::placeholder {
+				color: var(--soft);
+				opacity: 1;
+			}
+			.row {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 10px;
+				align-items: center;
+			}
+			.row p {
+				margin: 0;
+				color: var(--soft);
+			}
 
-.lead { font-size: 30px; line-height: 1.25; font-weight: 650; letter-spacing: -.025em; padding-top: 20px; }
-.lead select { appearance: none; field-sizing: content; font-weight: inherit; letter-spacing: inherit; border: 0; border-radius: 6px; padding: 0 1.15em 0 .22em; color: var(--mark-ink); background: linear-gradient(45deg, transparent 50%, currentColor 50%) right .62em top 55% / .24em .24em no-repeat, linear-gradient(-45deg, transparent 50%, currentColor 50%) right .4em top 55% / .24em .24em no-repeat, var(--mark); }
-.lead option { font-size: 16px; background: var(--bg); color: var(--ink); }
-.sum { margin: 8px 0 0; font-size: 17px; color: var(--soft); max-width: 62ch; }
-.maybe { margin-top: 14px; }
-.result { display: grid; gap: 28px; padding-top: 24px; grid-template-columns: minmax(0, 1fr); }
-h2 { font-size: 16px; font-weight: 650; margin: 0 0 6px; }
-.facts section + section { margin-top: 28px; }
-dl { margin: 0; }
-dl > div { display: flex; justify-content: space-between; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
-dt { color: var(--soft); }
-dd { margin: 0; text-align: end; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
-dt code { color: var(--ink); }
-p code { white-space: nowrap; }
-code, pre { font-family: var(--mono); font-size: 14px; }
-.claims > div { display: block; }
-.claims dd { text-align: start; }
-.claims dt { color: var(--ink); font-weight: 550; }
-.claims dt code { color: var(--soft); font-weight: 400; margin-inline-start: 6px; }
-.life { margin: 4px 0 8px; }
-.life .bar { position: relative; height: 14px; border-radius: 4px; border: 1px solid var(--edge); margin-block: 10px 6px; }
-.life .bar i { position: absolute; inset: 0 auto 0 0; background: var(--mark); border-radius: 3px 0 0 3px; border-inline-end: 2px solid var(--ink); }
-.life .ends { display: flex; justify-content: space-between; font-size: 14px; color: var(--soft); }
-.alert { margin: 0; padding: 12px 14px; border-radius: 8px; background: var(--bad-bg); }
-.alert b { color: var(--bad); }
-.warn { padding: 12px 16px; border-radius: 8px; border: 1px solid var(--edge); margin-bottom: 12px; }
-.warn ul { margin: 6px 0 0; padding-inline-start: 20px; }
+			.lead {
+				font-size: 30px;
+				line-height: 1.25;
+				font-weight: 650;
+				letter-spacing: -0.025em;
+				padding-top: 20px;
+			}
+			.lead select {
+				appearance: none;
+				field-sizing: content;
+				font-weight: inherit;
+				letter-spacing: inherit;
+				border: 0;
+				border-radius: 6px;
+				padding: 0 1.15em 0 0.22em;
+				color: var(--mark-ink);
+				background:
+					linear-gradient(45deg, transparent 50%, currentColor 50%)
+						right 0.62em top 55% / 0.24em 0.24em no-repeat,
+					linear-gradient(-45deg, transparent 50%, currentColor 50%)
+						right 0.4em top 55% / 0.24em 0.24em no-repeat,
+					var(--mark);
+			}
+			.lead option {
+				font-size: 16px;
+				background: var(--bg);
+				color: var(--ink);
+			}
+			.sum {
+				margin: 8px 0 0;
+				font-size: 17px;
+				color: var(--soft);
+				max-width: 62ch;
+			}
+			.maybe {
+				margin-top: 14px;
+			}
+			.result {
+				display: grid;
+				gap: 28px;
+				padding-top: 24px;
+				grid-template-columns: minmax(0, 1fr);
+			}
+			h2 {
+				font-size: 16px;
+				font-weight: 650;
+				margin: 0 0 6px;
+			}
+			.facts section + section {
+				margin-top: 28px;
+			}
+			dl {
+				margin: 0;
+			}
+			dl > div {
+				display: flex;
+				justify-content: space-between;
+				gap: 16px;
+				padding: 7px 0;
+				border-top: 1px solid var(--line);
+			}
+			dt {
+				color: var(--soft);
+			}
+			dd {
+				margin: 0;
+				text-align: end;
+				overflow-wrap: anywhere;
+				font-variant-numeric: tabular-nums;
+			}
+			dt code {
+				color: var(--ink);
+			}
+			p code {
+				white-space: nowrap;
+			}
+			code,
+			pre {
+				font-family: var(--mono);
+				font-size: 14px;
+			}
+			.claims > div {
+				display: block;
+			}
+			.claims dd {
+				text-align: start;
+			}
+			.claims dt {
+				color: var(--ink);
+				font-weight: 550;
+			}
+			.claims dt code {
+				color: var(--soft);
+				font-weight: 400;
+				margin-inline-start: 6px;
+			}
+			.life {
+				margin: 4px 0 8px;
+			}
+			.life .bar {
+				position: relative;
+				height: 14px;
+				border-radius: 4px;
+				border: 1px solid var(--edge);
+				margin-block: 10px 6px;
+			}
+			.life .bar i {
+				position: absolute;
+				inset: 0 auto 0 0;
+				background: var(--mark);
+				border-radius: 3px 0 0 3px;
+				border-inline-end: 2px solid var(--ink);
+			}
+			.life .ends {
+				display: flex;
+				justify-content: space-between;
+				font-size: 14px;
+				color: var(--soft);
+			}
+			.alert {
+				margin: 0;
+				padding: 12px 14px;
+				border-radius: 8px;
+				background: var(--bad-bg);
+			}
+			.alert b {
+				color: var(--bad);
+			}
+			.warn {
+				padding: 12px 16px;
+				border-radius: 8px;
+				border: 1px solid var(--edge);
+				margin-bottom: 12px;
+			}
+			.warn ul {
+				margin: 6px 0 0;
+				padding-inline-start: 20px;
+			}
 
-.bar2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
-.seg { display: flex; border: 0; padding: 0; margin: 0; align-items: center; gap: 2px; }
-.seg legend { float: left; padding: 0 10px 0 0; color: var(--soft); font-size: 15px; }
-.seg button { min-height: 44px; padding: 0 12px; border: 0; background: none; border-radius: 6px; font-size: 15px; border-bottom: 3px solid transparent; }
-.seg button[aria-pressed="true"] { font-weight: 650; border-color: var(--ink); border-radius: 0; }
-.seg button[aria-disabled="true"] { color: var(--soft); text-decoration: line-through; cursor: not-allowed; }
-.why { margin: 0 0 12px; font-size: 14px; color: var(--soft); }
-.why:empty { display: none; }
-.view { border: 1px solid var(--line); border-radius: 10px; overflow: auto; max-height: 620px; }
-pre { margin: 0; padding: 14px 0; line-height: 1.65; tab-size: 2; width: max-content; min-width: 100%; counter-reset: n; }
-pre span.l { display: block; padding-inline: 0 20px; }
-pre span.l::before { counter-increment: n; content: counter(n); display: inline-block; width: 44px; padding-inline-end: 16px; text-align: end; color: var(--soft); user-select: none; }
-pre .err { background: var(--bad-bg); }
-pre .msg { display: block; padding: 0 20px 4px 60px; color: var(--bad); background: var(--bad-bg); font-family: var(--sans); }
-.k { color: var(--key); } .s { color: var(--str); } .n { color: var(--num); } .p { color: var(--soft); }
-.part + .part { margin-top: 20px; }
-table { border-collapse: collapse; font-size: 14px; width: 100%; font-variant-numeric: tabular-nums; }
-th, td { text-align: start; padding: 8px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-.view th { position: sticky; top: 0; background: var(--bg); }
-.cols th, .cols td { padding: 7px 8px 7px 0; }
-.cols th { color: var(--soft); font-weight: 400; }
-td.r, th.r { text-align: end; }
-.blank { color: var(--soft); font-style: italic; }
-progress { width: min(420px, 100%); height: 12px; accent-color: var(--ink); display: block; margin: 20px 0 10px; }
+			.bar2 {
+				display: flex;
+				flex-wrap: wrap;
+				justify-content: space-between;
+				align-items: center;
+				gap: 10px;
+				margin-bottom: 12px;
+			}
+			.seg {
+				display: flex;
+				border: 0;
+				padding: 0;
+				margin: 0;
+				align-items: center;
+				gap: 2px;
+			}
+			.seg legend {
+				float: left;
+				padding: 0 10px 0 0;
+				color: var(--soft);
+				font-size: 15px;
+			}
+			.seg button {
+				min-height: 44px;
+				padding: 0 12px;
+				border: 0;
+				background: none;
+				border-radius: 6px;
+				font-size: 15px;
+				border-bottom: 3px solid transparent;
+			}
+			.seg button[aria-pressed="true"] {
+				font-weight: 650;
+				border-color: var(--ink);
+				border-radius: 0;
+			}
+			.seg button[aria-disabled="true"] {
+				color: var(--soft);
+				text-decoration: line-through;
+				cursor: not-allowed;
+			}
+			.why {
+				margin: 0 0 12px;
+				font-size: 14px;
+				color: var(--soft);
+			}
+			.why:empty {
+				display: none;
+			}
+			.view {
+				border: 1px solid var(--line);
+				border-radius: 10px;
+				overflow: auto;
+				max-height: 620px;
+			}
+			pre {
+				margin: 0;
+				padding: 14px 0;
+				line-height: 1.65;
+				tab-size: 2;
+				width: max-content;
+				min-width: 100%;
+				counter-reset: n;
+			}
+			pre span.l {
+				display: block;
+				padding-inline: 0 20px;
+			}
+			pre span.l::before {
+				counter-increment: n;
+				content: counter(n);
+				display: inline-block;
+				width: 44px;
+				padding-inline-end: 16px;
+				text-align: end;
+				color: var(--soft);
+				user-select: none;
+			}
+			pre .err {
+				background: var(--bad-bg);
+			}
+			pre .msg {
+				display: block;
+				padding: 0 20px 4px 60px;
+				color: var(--bad);
+				background: var(--bad-bg);
+				font-family: var(--sans);
+			}
+			.k {
+				color: var(--key);
+			}
+			.s {
+				color: var(--str);
+			}
+			.n {
+				color: var(--num);
+			}
+			.p {
+				color: var(--soft);
+			}
+			.part + .part {
+				margin-top: 20px;
+			}
+			table {
+				border-collapse: collapse;
+				font-size: 14px;
+				width: 100%;
+				font-variant-numeric: tabular-nums;
+			}
+			th,
+			td {
+				text-align: start;
+				padding: 8px 14px;
+				border-bottom: 1px solid var(--line);
+				white-space: nowrap;
+			}
+			.view th {
+				position: sticky;
+				top: 0;
+				background: var(--bg);
+			}
+			.cols th,
+			.cols td {
+				padding: 7px 8px 7px 0;
+			}
+			.cols th {
+				color: var(--soft);
+				font-weight: 400;
+			}
+			td.r,
+			th.r {
+				text-align: end;
+			}
+			.blank {
+				color: var(--soft);
+				font-style: italic;
+			}
+			progress {
+				width: min(420px, 100%);
+				height: 12px;
+				accent-color: var(--ink);
+				display: block;
+				margin: 20px 0 10px;
+			}
 
-@container (max-width: 699px) { .wide { display: none; } }
-@container (min-width: 700px) {
-	.app { padding-inline: 36px; }
-	.empty label { font-size: 44px; padding-top: 40px; }
-	.lead { font-size: 40px; }
-	.result { grid-template-columns: minmax(230px, 34%) minmax(0, 1fr); gap: 32px; padding-top: 32px; }
-}
-@container (min-width: 1080px) {
-	.app { padding-inline: 56px; }
-	.empty { max-width: 1000px; width: 100%; margin-inline: auto; }
-	.lead { font-size: 46px; }
-	.result { grid-template-columns: 340px minmax(0, 1fr); gap: 56px; }
-}
+			@container (max-width: 699px) {
+				.wide {
+					display: none;
+				}
+			}
+			@container (min-width: 700px) {
+				.app {
+					padding-inline: 36px;
+				}
+				.empty label {
+					font-size: 44px;
+					padding-top: 40px;
+				}
+				.lead {
+					font-size: 40px;
+				}
+				.result {
+					grid-template-columns: minmax(230px, 34%) minmax(0, 1fr);
+					gap: 32px;
+					padding-top: 32px;
+				}
+			}
+			@container (min-width: 1080px) {
+				.app {
+					padding-inline: 56px;
+				}
+				.empty {
+					max-width: 1000px;
+					width: 100%;
+					margin-inline: auto;
+				}
+				.lead {
+					font-size: 46px;
+				}
+				.result {
+					grid-template-columns: 340px minmax(0, 1fr);
+					gap: 56px;
+				}
+			}
 
-.sw { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-.sw div { font-size: 14px; }
-.sw i { display: flex; align-items: center; justify-content: center; height: 72px; border-radius: 8px; border: 1px solid var(--line); font: 600 22px var(--sans); margin-bottom: 6px; }
-.base > section { padding-top: 32px; }
-.base p { margin: 10px 0; }
-</style>
-</head>
-<body>
-<header class="review">
-	<label>Screen <select id="screen"></select></label>
-	<label>Width <select id="width"><option value="100%">Desktop</option><option value="820px">Tablet</option><option value="390px">Phone</option></select></label>
-	<label>Theme <select id="theme"><option value="">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
-	<p class="note" id="note"></p>
-</header>
-<main class="stage"><div class="device" id="device"></div></main>
+			.sw {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+				gap: 16px;
+			}
+			.sw div {
+				font-size: 14px;
+			}
+			.sw i {
+				display: flex;
+				align-items: center;
+				justify-content: center;
+				height: 72px;
+				border-radius: 8px;
+				border: 1px solid var(--line);
+				font: 600 22px var(--sans);
+				margin-bottom: 6px;
+			}
+			.base > section {
+				padding-top: 32px;
+			}
+			.base p {
+				margin: 10px 0;
+			}
+		</style>
+	</head>
+	<body>
+		<header class="review">
+			<label
+				>Screen
+				<select id="screen"></select
+			></label>
+			<label
+				>Width
+				<select id="width">
+					<option value="100%">Desktop</option>
+					<option value="820px">Tablet</option>
+					<option value="390px">Phone</option>
+				</select></label
+			>
+			<label
+				>Theme
+				<select id="theme">
+					<option value="">System</option>
+					<option value="light">Light</option>
+					<option value="dark">Dark</option>
+				</select></label
+			>
+			<p class="note" id="note"></p>
+		</header>
+		<main class="stage"><div class="device" id="device"></div></main>
 
-<script>
-{
-const $ = (s) => document.querySelector(s);
-const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const size = (t) => { const b = new TextEncoder().encode(t).length; return b < 1024 ? `${b} bytes` : `${(b / 1024).toFixed(1)} KB`; };
-const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17181c"/><rect x="5" y="12" width="22" height="8" rx="2" fill="#ffe156"/><path d="M8 8h11M8 24h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M8 16h16" stroke="#17181c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
+		<script>
+			{
+				const $ = (s) => document.querySelector(s);
+				const esc = (s) =>
+					String(s).replace(
+						/[&<>"']/g,
+						(c) => `&#${c.charCodeAt(0)};`,
+					);
+				const size = (t) => {
+					const b = new TextEncoder().encode(t).length;
+					return b < 1024
+						? `${b} bytes`
+						: `${(b / 1024).toFixed(1)} KB`;
+				};
+				const LOGO = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#17181c"/><rect x="5" y="12" width="22" height="8" rx="2" fill="#ffe156"/><path d="M8 8h11M8 24h8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M8 16h16" stroke="#17181c" stroke-width="2.5" stroke-linecap="round"/></svg>`;
 
-/* ---------- Sample data (all invented) ---------- */
-const config = {
-	service: "checkout-api", version: "2.14.0", replicas: 3, debug: false,
-	database: { host: "db.internal", port: 5432, pool: { min: 2, max: 20 } },
-	regions: ["eu-north-1", "eu-west-1"],
-	routes: [{ path: "/orders", timeout: 30 }, { path: "/refunds", timeout: 45.5 }],
-};
-const YAML = `# Checkout service, production
+				/* ---------- Sample data (all invented) ---------- */
+				const config = {
+					service: "checkout-api",
+					version: "2.14.0",
+					replicas: 3,
+					debug: false,
+					database: {
+						host: "db.internal",
+						port: 5432,
+						pool: { min: 2, max: 20 },
+					},
+					regions: ["eu-north-1", "eu-west-1"],
+					routes: [
+						{ path: "/orders", timeout: 30 },
+						{ path: "/refunds", timeout: 45.5 },
+					],
+				};
+				const YAML = `# Checkout service, production
 service: checkout-api
 version: 2.14.0
 replicas: 3
@@ -174,7 +626,7 @@ routes:
     timeout: 30
   - path: /refunds
     timeout: 45.5`;
-const TOML = `service = "checkout-api"
+				const TOML = `service = "checkout-api"
 version = "2.14.0"
 replicas = 3
 debug = false
@@ -195,7 +647,7 @@ timeout = 30
 [[routes]]
 path = "/refunds"
 timeout = 45.5`;
-const XML = `<?xml version="1.0" encoding="UTF-8"?>
+				const XML = `<?xml version="1.0" encoding="UTF-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
   <title>Release notes</title>
   <updated>2026-12-18T09:00:00Z</updated>
@@ -210,28 +662,101 @@ const XML = `<?xml version="1.0" encoding="UTF-8"?>
     <link rel="alternate" href="https://example.com/2.13"/>
   </entry>
 </feed>`;
-const people = [
-	{ id: 1, name: "Aino", address: { city: "Tampere", country: "FI" }, tags: ["admin", "beta"], manager: null },
-	{ id: 2, name: "Jonas", address: { city: "Bergen", country: "NO" }, tags: [], manager: "Aino" },
-	{ id: 3, name: "Mira", address: { city: "Lund", country: "SE" }, tags: ["beta"], manager: "Aino" },
-];
-const cell = (v) => { const s = v === null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s; };
-const peopleCsv = ["id,name,address.city,address.country,tags,manager", ...people.map((p) => [p.id, p.name, p.address.city, p.address.country, p.tags, p.manager].map(cell).join(","))].join("\n");
-const peopleYaml = people.map((p) => `- id: ${p.id}\n  name: ${p.name}\n  address:\n    city: ${p.address.city}\n    country: ${p.address.country === "NO" ? '"NO"' : p.address.country}\n  tags:${p.tags.length ? p.tags.map((t) => `\n    - ${t}`).join("") : " []"}\n  manager: ${p.manager}`).join("\n");
-const orders = Array.from({ length: 240 }, (_, i) => ({
-	order_id: 10400 + i, placed: new Date(Date.UTC(2026, 10, 1 + (i % 30))).toISOString().slice(0, 10),
-	country: ["FI", "SE", "DE", "NL"][(i * 7) % 4], total: ((i * 3791) % 24000 / 100 + 5).toFixed(2),
-	coupon: i % 6 === 2 ? "WINTER10" : "", paid: i % 11 !== 4,
-}));
-const ordersCsv = [Object.keys(orders[0]).join(","), ...orders.map((o) => Object.values(o).join(","))].join("\n");
-const NOW = Date.UTC(2026, 11, 22, 13), IAT = Date.UTC(2026, 11, 22, 9), EXP = Date.UTC(2026, 11, 22, 10);
-const jwtHead = { alg: "RS256", typ: "JWT", kid: "2026-11" };
-const jwtBody = { iss: "https://auth.example.com", sub: "user_8041", aud: "checkout-api", iat: IAT / 1000, exp: EXP / 1000, scope: "orders:read orders:write" };
-const b64 = (s) => btoa(s);
-const jwt = [jwtHead, jwtBody].map((o) => b64(JSON.stringify(o)).replace(/=+$/, "")).join(".") + "." + "x".repeat(342);
-const secret = { event: "order.paid", order: { id: 10442, total: 84.5 }, test: true };
-const secretB64 = b64(JSON.stringify(secret));
-const broken = `{
+				const people = [
+					{
+						id: 1,
+						name: "Aino",
+						address: { city: "Tampere", country: "FI" },
+						tags: ["admin", "beta"],
+						manager: null,
+					},
+					{
+						id: 2,
+						name: "Jonas",
+						address: { city: "Bergen", country: "NO" },
+						tags: [],
+						manager: "Aino",
+					},
+					{
+						id: 3,
+						name: "Mira",
+						address: { city: "Lund", country: "SE" },
+						tags: ["beta"],
+						manager: "Aino",
+					},
+				];
+				const cell = (v) => {
+					const s =
+						v === null
+							? ""
+							: typeof v === "object"
+								? JSON.stringify(v)
+								: String(v);
+					return /[",\n]/.test(s)
+						? `"${s.replaceAll('"', '""')}"`
+						: s;
+				};
+				const peopleCsv = [
+					"id,name,address.city,address.country,tags,manager",
+					...people.map((p) =>
+						[
+							p.id,
+							p.name,
+							p.address.city,
+							p.address.country,
+							p.tags,
+							p.manager,
+						]
+							.map(cell)
+							.join(","),
+					),
+				].join("\n");
+				const peopleYaml = people
+					.map(
+						(p) =>
+							`- id: ${p.id}\n  name: ${p.name}\n  address:\n    city: ${p.address.city}\n    country: ${p.address.country === "NO" ? '"NO"' : p.address.country}\n  tags:${p.tags.length ? p.tags.map((t) => `\n    - ${t}`).join("") : " []"}\n  manager: ${p.manager}`,
+					)
+					.join("\n");
+				const orders = Array.from({ length: 240 }, (_, i) => ({
+					order_id: 10400 + i,
+					placed: new Date(Date.UTC(2026, 10, 1 + (i % 30)))
+						.toISOString()
+						.slice(0, 10),
+					country: ["FI", "SE", "DE", "NL"][(i * 7) % 4],
+					total: (((i * 3791) % 24000) / 100 + 5).toFixed(2),
+					coupon: i % 6 === 2 ? "WINTER10" : "",
+					paid: i % 11 !== 4,
+				}));
+				const ordersCsv = [
+					Object.keys(orders[0]).join(","),
+					...orders.map((o) => Object.values(o).join(",")),
+				].join("\n");
+				const NOW = Date.UTC(2026, 11, 22, 13),
+					IAT = Date.UTC(2026, 11, 22, 9),
+					EXP = Date.UTC(2026, 11, 22, 10);
+				const jwtHead = { alg: "RS256", typ: "JWT", kid: "2026-11" };
+				const jwtBody = {
+					iss: "https://auth.example.com",
+					sub: "user_8041",
+					aud: "checkout-api",
+					iat: IAT / 1000,
+					exp: EXP / 1000,
+					scope: "orders:read orders:write",
+				};
+				const b64 = (s) => btoa(s);
+				const jwt =
+					[jwtHead, jwtBody]
+						.map((o) => b64(JSON.stringify(o)).replace(/=+$/, ""))
+						.join(".") +
+					"." +
+					"x".repeat(342);
+				const secret = {
+					event: "order.paid",
+					order: { id: 10442, total: 84.5 },
+					test: true,
+				};
+				const secretB64 = b64(JSON.stringify(secret));
+				const broken = `{
   "service": "checkout-api",
   "replicas": 3,
   "database": {
@@ -240,124 +765,704 @@ const broken = `{
   },
   "debug": false
 }`;
-const text = `Reminder: raise the refund timeout before Tuesday
+				const text = `Reminder: raise the refund timeout before Tuesday
 Next step: watch the queue and tell support if it grows`;
 
-/* ---------- Highlighting: enough for these samples ---------- */
-const paint = (src, rules) => {
-	const re = new RegExp(rules.map((r) => `(${r[1]})`).join("|"), "gm");
-	let out = "", at = 0;
-	for (const m of src.matchAll(re)) {
-		const i = m.slice(1).findIndex((x) => x !== undefined);
-		out += esc(src.slice(at, m.index)) + `<span class="${rules[i][0]}">${esc(m[0])}</span>`;
-		at = m.index + m[0].length;
-	}
-	return out + esc(src.slice(at));
-};
-const NUM = "(?<![\\w.\\-])-?\\d+(?:\\.\\d+)?(?![\\w.\\-])|\\b(?:true|false|null)\\b";
-const RULES = {
-	JSON: [["k", '"[^"\\n]*"(?=\\s*:)'], ["s", '"[^"\\n]*"'], ["n", NUM], ["p", "[{}\\[\\],:]"]],
-	YAML: [["p", "#.*$"], ["k", "[\\w.\\-]+(?=:(?:\\s|$))"], ["n", NUM], ["p", "^\\s*-(?=\\s)|:"], ["s", "(?<=[:\\-] )[^\\s].*$"]],
-	TOML: [["k", "^\\[+[^\\]]+\\]+|^[\\w.\\-]+(?= =)"], ["s", '"[^"\\n]*"'], ["n", NUM], ["p", "[\\[\\],=]"]],
-	XML: [["p", "<\\?.*?\\?>"], ["k", "</?[\\w:]+|/?>"], ["s", '"[^"]*"'], ["n", "[\\w:]+(?==)"]],
-	CSV: [["s", '"(?:[^"]|"")*"'], ["n", NUM], ["p", ","]], TEXT: [["k", "(?!)"]],
-};
-const code = (src, lang, err) => `<div class="view" tabindex="0" role="region" aria-label="Formatted ${lang}"><pre>${paint(src, RULES[lang]).split("\n").map((l, i) => `<span class="l${err?.line === i + 1 ? " err" : ""}">${l || " "}</span>${err?.line === i + 1 ? `<span class="msg">${esc(err.msg)}</span>` : ""}`).join("")}</pre></div>`;
+				/* ---------- Highlighting: enough for these samples ---------- */
+				const paint = (src, rules) => {
+					const re = new RegExp(
+						rules.map((r) => `(${r[1]})`).join("|"),
+						"gm",
+					);
+					let out = "",
+						at = 0;
+					for (const m of src.matchAll(re)) {
+						const i = m.slice(1).findIndex((x) => x !== undefined);
+						out +=
+							esc(src.slice(at, m.index)) +
+							`<span class="${rules[i][0]}">${esc(m[0])}</span>`;
+						at = m.index + m[0].length;
+					}
+					return out + esc(src.slice(at));
+				};
+				const NUM =
+					"(?<![\\w.\\-])-?\\d+(?:\\.\\d+)?(?![\\w.\\-])|\\b(?:true|false|null)\\b";
+				const RULES = {
+					JSON: [
+						["k", '"[^"\\n]*"(?=\\s*:)'],
+						["s", '"[^"\\n]*"'],
+						["n", NUM],
+						["p", "[{}\\[\\],:]"],
+					],
+					YAML: [
+						["p", "#.*$"],
+						["k", "[\\w.\\-]+(?=:(?:\\s|$))"],
+						["n", NUM],
+						["p", "^\\s*-(?=\\s)|:"],
+						["s", "(?<=[:\\-] )[^\\s].*$"],
+					],
+					TOML: [
+						["k", "^\\[+[^\\]]+\\]+|^[\\w.\\-]+(?= =)"],
+						["s", '"[^"\\n]*"'],
+						["n", NUM],
+						["p", "[\\[\\],=]"],
+					],
+					XML: [
+						["p", "<\\?.*?\\?>"],
+						["k", "</?[\\w:]+|/?>"],
+						["s", '"[^"]*"'],
+						["n", "[\\w:]+(?==)"],
+					],
+					CSV: [
+						["s", '"(?:[^"]|"")*"'],
+						["n", NUM],
+						["p", ","],
+					],
+					TEXT: [["k", "(?!)"]],
+				};
+				const code = (src, lang, err) =>
+					`<div class="view" tabindex="0" role="region" aria-label="Formatted ${lang}"><pre>${paint(
+						src,
+						RULES[lang],
+					)
+						.split("\n")
+						.map(
+							(l, i) =>
+								`<span class="l${err?.line === i + 1 ? " err" : ""}">${l || " "}</span>${err?.line === i + 1 ? `<span class="msg">${esc(err.msg)}</span>` : ""}`,
+						)
+						.join("")}</pre></div>`;
 
-/* ---------- Facts ---------- */
-const kind = (v) => Array.isArray(v) ? `list of ${v.length}` : v === null ? "null" : typeof v === "object" ? `object, ${Object.keys(v).length} properties` : { string: "text", number: "number", boolean: "true or false" }[typeof v];
-const walk = (v, d = 1, a = { props: 0, depth: 0 }) => { if (v && typeof v === "object") { a.depth = Math.max(a.depth, d); if (!Array.isArray(v)) a.props += Object.keys(v).length; for (const x of Object.values(v)) walk(x, d + 1, a); } return a; };
-const dl = (rows, cls = "") => `<dl class="${cls}">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
-const sect = (h, body) => `<section><h2>${h}</h2>${body}</section>`;
-const lines = (t) => t.split("\n").length;
-const basics = (t) => [["Size", size(t)], ["Lines", lines(t).toLocaleString("en")]];
-const treeFacts = (obj, src, extra = []) => { const w = walk(obj); return sect("At a glance", dl([...basics(src), ["Properties", w.props], ["Deepest nesting", `${w.depth} levels`], ...extra])) + (Array.isArray(obj) ? sect("Each item has", each(obj)) : sect("What's inside", inside(obj))); };
-const each = (list) => dl(Object.keys(list[0]).map((k) => [`<code>${esc(k)}</code>`, [...new Set(list.map((o) => Array.isArray(o[k]) ? "list" : kind(o[k])))].sort((a) => a === "null" ? 1 : -1).join(" or ")]));
-const inside = (o) => dl(Object.entries(o).map(([k, v]) => [`<code>${esc(k)}</code>`, kind(v)]));
+				/* ---------- Facts ---------- */
+				const kind = (v) =>
+					Array.isArray(v)
+						? `list of ${v.length}`
+						: v === null
+							? "null"
+							: typeof v === "object"
+								? `object, ${Object.keys(v).length} properties`
+								: {
+										string: "text",
+										number: "number",
+										boolean: "true or false",
+									}[typeof v];
+				const walk = (v, d = 1, a = { props: 0, depth: 0 }) => {
+					if (v && typeof v === "object") {
+						a.depth = Math.max(a.depth, d);
+						if (!Array.isArray(v)) a.props += Object.keys(v).length;
+						for (const x of Object.values(v)) walk(x, d + 1, a);
+					}
+					return a;
+				};
+				const dl = (rows, cls = "") =>
+					`<dl class="${cls}">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>`;
+				const sect = (h, body) =>
+					`<section><h2>${h}</h2>${body}</section>`;
+				const lines = (t) => t.split("\n").length;
+				const basics = (t) => [
+					["Size", size(t)],
+					["Lines", lines(t).toLocaleString("en")],
+				];
+				const treeFacts = (obj, src, extra = []) => {
+					const w = walk(obj);
+					return (
+						sect(
+							"At a glance",
+							dl([
+								...basics(src),
+								["Properties", w.props],
+								["Deepest nesting", `${w.depth} levels`],
+								...extra,
+							]),
+						) +
+						(Array.isArray(obj)
+							? sect("Each item has", each(obj))
+							: sect("What's inside", inside(obj)))
+					);
+				};
+				const each = (list) =>
+					dl(
+						Object.keys(list[0]).map((k) => [
+							`<code>${esc(k)}</code>`,
+							[
+								...new Set(
+									list.map((o) =>
+										Array.isArray(o[k])
+											? "list"
+											: kind(o[k]),
+									),
+								),
+							]
+								.sort((a) => (a === "null" ? 1 : -1))
+								.join(" or "),
+						]),
+					);
+				const inside = (o) =>
+					dl(
+						Object.entries(o).map(([k, v]) => [
+							`<code>${esc(k)}</code>`,
+							kind(v),
+						]),
+					);
 
-/* ---------- App pieces ---------- */
-const TYPES = ["JSON", "YAML", "TOML", "XML", "CSV", "a JWT", "Base64", "plain text"];
-const shell = (body, fresh = true) => `<div class="app"><header class="top"><span class="brand">${LOGO}Dataxplain</span>${fresh ? `<button class="btn" data-go="empty">Start over</button>` : ""}</header>${body}<footer class="foot">Your data stays in this browser. Nothing is uploaded or saved.</footer></div>`;
-const lead = (type, after = "") => `<h1 class="sr">Explanation</h1><div class="lead"><label for="type">This is</label> <select id="type">${TYPES.map((t) => `<option${t === type ? " selected" : ""}>${t}</option>`).join("")}</select>${after}</div>`;
-const result = (type, sum, facts, out, o = {}) => shell(`<div>${lead(type, o.after)}<p class="sum">${sum}</p>${o.below ?? ""}</div><div class="result"><div class="facts">${facts}</div><div class="out">${out}</div></div>`);
-const copy = `<button class="btn main" data-copy>Copy</button>`;
-/* formats: { name: () => html } or { name: "reason it is unavailable" } */
-let formats = {};
-const viewer = (f, on) => { formats = f; return `<div class="bar2"><fieldset class="seg"><legend>View as</legend>${Object.entries(f).map(([k, v]) => `<button data-fmt="${k}" aria-pressed="${k === on}"${typeof v === "string" ? ` aria-disabled="true" title="${v}"` : ""}>${k}</button>`).join("")}</fieldset>${copy}</div><p class="why" id="why" role="status"></p><div id="pane">${f[on]()}</div>`; };
-const plain = (html, title = "Formatted") => `<div class="bar2"><h2>${title}</h2>${copy}</div>${html}`;
-const configFormats = { JSON: () => code(JSON.stringify(config, null, 2), "JSON"), YAML: () => code(YAML, "YAML"), TOML: () => code(TOML, "TOML"), CSV: "CSV needs a list of similar items, and this is a single object." };
-const noToml = "TOML can't hold a list at the top level.";
-const peopleFormats = {
-	JSON: () => code(JSON.stringify(people, null, 2), "JSON"), YAML: () => code(peopleYaml, "YAML"), TOML: noToml,
-	CSV: () => `<div class="warn"><b>Three things change in CSV</b><ul><li><code>address</code> is nested, so it becomes two columns.</li><li><code>tags</code> is a list, so each one is written as JSON inside a cell.</li><li><code>manager</code> is null in 1 row, which becomes a blank cell.</li></ul></div>${code(peopleCsv, "CSV")}`,
-};
-const td = (v) => v === "" ? `<td class="blank">blank</td>` : `<td>${esc(v)}</td>`;
-const ordersFormats = {
-	Table: () => `<div class="view" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${Object.keys(orders[0]).map((k) => `<th scope="col">${k}</th>`).join("")}</tr></thead><tbody>${orders.slice(0, 60).map((o) => `<tr>${Object.values(o).map(td).join("")}</tr>`).join("")}</tbody></table></div>`,
-	JSON: () => code(JSON.stringify(orders.slice(0, 20).map((o) => ({ ...o, total: +o.total })), null, 2), "JSON"),
-	YAML: () => code(orders.slice(0, 20).map((o) => Object.entries(o).map(([k, v], i) => `${i ? "  " : "- "}${k}: ${v === "" || v === "NO" ? `"${v}"` : v}`).join("\n")).join("\n"), "YAML"), TOML: noToml,
-};
-const at = (t) => `${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(t)} UTC`;
-const cw = walk(config);
+				/* ---------- App pieces ---------- */
+				const TYPES = [
+					"JSON",
+					"YAML",
+					"TOML",
+					"XML",
+					"CSV",
+					"a JWT",
+					"Base64",
+					"plain text",
+				];
+				const shell = (body, fresh = true) =>
+					`<div class="app"><header class="top"><span class="brand">${LOGO}Dataxplain</span>${fresh ? `<button class="btn" data-go="empty">Start over</button>` : ""}</header>${body}<footer class="foot">Your data stays in this browser. Nothing is uploaded or saved.</footer></div>`;
+				const lead = (type, after = "") =>
+					`<h1 class="sr">Explanation</h1><div class="lead"><label for="type">This is</label> <select id="type">${TYPES.map((t) => `<option${t === type ? " selected" : ""}>${t}</option>`).join("")}</select>${after}</div>`;
+				const result = (type, sum, facts, out, o = {}) =>
+					shell(
+						`<div>${lead(type, o.after)}<p class="sum">${sum}</p>${o.below ?? ""}</div><div class="result"><div class="facts">${facts}</div><div class="out">${out}</div></div>`,
+					);
+				const copy = `<button class="btn main" data-copy>Copy</button>`;
+				/* formats: { name: () => html } or { name: "reason it is unavailable" } */
+				let formats = {};
+				const viewer = (f, on) => {
+					formats = f;
+					return `<div class="bar2"><fieldset class="seg"><legend>View as</legend>${Object.entries(
+						f,
+					)
+						.map(
+							([k, v]) =>
+								`<button data-fmt="${k}" aria-pressed="${k === on}"${typeof v === "string" ? ` aria-disabled="true" title="${v}"` : ""}>${k}</button>`,
+						)
+						.join(
+							"",
+						)}</fieldset>${copy}</div><p class="why" id="why" role="status"></p><div id="pane">${f[on]()}</div>`;
+				};
+				const plain = (html, title = "Formatted") =>
+					`<div class="bar2"><h2>${title}</h2>${copy}</div>${html}`;
+				const configFormats = {
+					JSON: () => code(JSON.stringify(config, null, 2), "JSON"),
+					YAML: () => code(YAML, "YAML"),
+					TOML: () => code(TOML, "TOML"),
+					CSV: "CSV needs a list of similar items, and this is a single object.",
+				};
+				const noToml = "TOML can't hold a list at the top level.";
+				const peopleFormats = {
+					JSON: () => code(JSON.stringify(people, null, 2), "JSON"),
+					YAML: () => code(peopleYaml, "YAML"),
+					TOML: noToml,
+					CSV: () =>
+						`<div class="warn"><b>Three things change in CSV</b><ul><li><code>address</code> is nested, so it becomes two columns.</li><li><code>tags</code> is a list, so each one is written as JSON inside a cell.</li><li><code>manager</code> is null in 1 row, which becomes a blank cell.</li></ul></div>${code(peopleCsv, "CSV")}`,
+				};
+				const td = (v) =>
+					v === ""
+						? `<td class="blank">blank</td>`
+						: `<td>${esc(v)}</td>`;
+				const ordersFormats = {
+					Table: () =>
+						`<div class="view" tabindex="0" role="region" aria-label="Table"><table><thead><tr>${Object.keys(
+							orders[0],
+						)
+							.map((k) => `<th scope="col">${k}</th>`)
+							.join("")}</tr></thead><tbody>${orders
+							.slice(0, 60)
+							.map(
+								(o) =>
+									`<tr>${Object.values(o).map(td).join("")}</tr>`,
+							)
+							.join("")}</tbody></table></div>`,
+					JSON: () =>
+						code(
+							JSON.stringify(
+								orders
+									.slice(0, 20)
+									.map((o) => ({ ...o, total: +o.total })),
+								null,
+								2,
+							),
+							"JSON",
+						),
+					YAML: () =>
+						code(
+							orders
+								.slice(0, 20)
+								.map((o) =>
+									Object.entries(o)
+										.map(
+											([k, v], i) =>
+												`${i ? "  " : "- "}${k}: ${v === "" || v === "NO" ? `"${v}"` : v}`,
+										)
+										.join("\n"),
+								)
+								.join("\n"),
+							"YAML",
+						),
+					TOML: noToml,
+				};
+				const at = (t) =>
+					`${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }).format(t)} UTC`;
+				const cw = walk(config);
 
-const SCREENS = {
-	empty: ["Empty", "First view, with the cursor already in the box. Try it: pasting explains immediately, anywhere on the page. Typing waits for the Explain button or Ctrl+Enter.", () => shell(`<div class="empty"><label for="paste">Paste your data</label><textarea id="paste" spellcheck="false" placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64 or plain text"></textarea><div class="row"><button class="btn main" data-go="json" id="go">Paste</button><button class="btn" data-go="csv">Choose a file</button><p class="wide">or drop one anywhere</p></div></div>`, false)],
-	json: ["JSON", "The highlighted type is the picker: one click changes a wrong guess. Paste again at any time to replace the data.", () => result("JSON", `An object with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, JSON.stringify(config, null, 2)), viewer(configFormats, "JSON"))],
-	yaml: ["YAML", "Comments are kept when formatting YAML.", () => result("YAML", `One document with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, YAML, [["Documents", 1]]), viewer(configFormats, "YAML"))],
-	toml: ["TOML", "Same layout as JSON and YAML, plus a count of tables.", () => result("TOML", `Settings with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, TOML, [["Tables", 4]]), viewer(configFormats, "TOML"))],
-	xml: ["XML", "XML can be formatted and copied. It has no conversion in v1.", () => { const d = new DOMParser().parseFromString(XML, "text/xml"), els = [...d.querySelectorAll("*")]; const depth = Math.max(...els.map((e) => { let n = 0; for (let p = e; p; p = p.parentElement) n++; return n; })); const names = [...new Set(els.map((e) => e.tagName))]; const ns = els.flatMap((e) => [...e.attributes]).filter((a) => a.name.startsWith("xmlns")); return result("XML", `An Atom feed with ${d.querySelectorAll("entry").length} entries.`, sect("At a glance", dl([...basics(XML), ["Root element", "<code>feed</code>"], ["Elements", els.length], ["Attributes", els.reduce((n, e) => n + e.attributes.length, 0) - ns.length], ["Deepest nesting", `${depth} levels`], ["Namespaces", ns.length]])) + sect("Elements used", dl(names.map((n) => [`<code>${n}</code>`, els.filter((e) => e.tagName === n).length]))), plain(code(XML, "XML"))); }],
-	csv: ["CSV", "CSV opens as a table. Blank cells are labelled so they can't be missed.", () => { const cols = Object.keys(orders[0]), t = { order_id: "whole number", placed: "date", country: "text", total: "decimal", coupon: "text", paid: "true or false" }; return result("CSV", `${orders.length} rows and ${cols.length} columns, separated by commas.`, sect("At a glance", dl([["Size", size(ordersCsv)], ["Rows", orders.length], ["Columns", cols.length], ["Header row", "Yes"]])) + sect("Columns", `<table class="cols"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col" class="r">Blank</th></tr></thead><tbody>${cols.map((c) => `<tr><td><code>${c}</code></td><td>${t[c]}</td><td class="r">${orders.filter((o) => o[c] === "").length}</td></tr>`).join("")}</tbody></table>`), viewer(ordersFormats, "Table")); }],
-	jwt: ["JWT", "Expiry comes first because it is the usual question. Claims use plain words beside their raw names.", () => result("a JWT", "It expired 3 hours ago.", sect("Lifetime", `<div class="life"><div class="bar" role="img" aria-label="Valid for the first hour of the four hours since it was issued"><i style="width:${(EXP - IAT) / (NOW - IAT) * 100}%"></i></div><div class="ends"><span>Valid for 1 hour</span><span>Now</span></div></div>${dl([["Issued", at(IAT)], ["Expired", at(EXP)]])}`) + sect("Claims", dl([["Issued by <code>iss</code>", esc(jwtBody.iss)], ["About <code>sub</code>", jwtBody.sub], ["Meant for <code>aud</code>", jwtBody.aud], ["Permissions <code>scope</code>", "orders:read, orders:write"]], "claims")) + sect("Signature", `<p style="margin:0"><b>Not verified.</b> Signed with RS256, key <code>2026-11</code>. Anyone can write a token like this, so don't trust its contents without checking the signature.</p>`), `<div class="part">${plain(code(JSON.stringify(jwtHead, null, 2), "JSON"), "Header")}</div><div class="part">${plain(code(JSON.stringify(jwtBody, null, 2), "JSON"), "Payload")}</div>`)],
-	base64: ["Base64", "Base64 is unwrapped automatically and the content explained in the same way as a direct paste.", () => result("Base64", `Decoded, it is an object with ${Object.keys(secret).length} properties.`, sect("Encoding", dl([["Encoded size", size(secretB64)], ["Decoded size", size(JSON.stringify(secret))], ["Contains", "JSON"]])) + sect("What's inside", inside(secret)), plain(code(JSON.stringify(secret, null, 2), "JSON"), "Decoded content"), { after: " containing JSON" })],
-	text: ["Plain text", "The honest fallback. When another type is possible, it is offered rather than assumed.", () => result("plain text", "It could be YAML, but it reads more like a note.", sect("At a glance", dl([...basics(text), ["Words", text.split(/\s+/).length], ["Characters", text.length]])), plain(code(text, "TEXT"), "Text"), { below: `<div class="row maybe"><p>Not right?</p><button class="btn" data-go="yaml">Read it as YAML</button></div>` })],
-	error: ["Error", "The type is still recognised, the problem is explained at its line, and the text is shown as pasted.", () => result("JSON", "But line 6 has a mistake, so it can't be read.", sect("The problem", `<p class="alert"><b>Extra comma on line 6.</b> JSON doesn't allow a comma after the last property. Remove the one after <code>5432</code>.</p>`) + sect("At a glance", dl(basics(broken))), plain(code(broken, "JSON", { line: 6, msg: "Remove this comma" }), "As pasted"))],
-	convert: ["Conversion", "Converting is just viewing in another format. Anything lost is listed first, and impossible formats say why when clicked.", () => result("JSON", `A list of ${people.length} objects.`, treeFacts(people, JSON.stringify(people, null, 2)), viewer(peopleFormats, "CSV"))],
-	large: ["Large paste", "Only appears when reading takes longer than a moment. The page stays usable and the work can be cancelled.", () => shell(`<div><h1 class="lead" style="margin:0">Reading 8.4 MB</h1><progress max="100" value="62" aria-label="Reading data">62%</progress><p class="sum">Looks like JSON so far.</p><div class="row maybe"><button class="btn" data-go="empty">Cancel</button></div></div>`, false)],
-	base: ["Colours and type", "Contrast ratios are measured live for the theme you are viewing. Text needs 4.5, and control borders and focus rings need 3.", () => shell(`<div class="base"><section><h2>Colour</h2><div class="sw" id="sw"></div></section><section><h2>Type</h2><p style="font-size:46px;font-weight:650;letter-spacing:-.025em;line-height:1.1">This is JSON, 46 (30 on phones)</p><p style="font-size:17px">Summary, 17. An object with 7 properties.</p><p>Body and facts, 16. The system font, so there is nothing to download.</p><p><code>"code": 14, the system monospace font</code></p></section><section><h2>Icon and controls</h2><div class="row"><span style="width:64px">${LOGO}</span><span style="width:24px">${LOGO}</span><button class="btn main">Copy</button><button class="btn">Start over</button><button class="btn" style="outline:3px solid var(--key);outline-offset:2px">Keyboard focus</button></div></section></div>`, false)],
-};
+				const SCREENS = {
+					empty: [
+						"Empty",
+						"First view, with the cursor already in the box. Try it: pasting explains immediately, anywhere on the page. Typing waits for the Explain button or Ctrl+Enter.",
+						() =>
+							shell(
+								`<div class="empty"><label for="paste">Paste your data</label><textarea id="paste" spellcheck="false" placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64 or plain text"></textarea><div class="row"><button class="btn main" data-go="json" id="go">Paste</button><button class="btn" data-go="csv">Choose a file</button><p class="wide">or drop one anywhere</p></div></div>`,
+								false,
+							),
+					],
+					json: [
+						"JSON",
+						"The highlighted type is the picker: one click changes a wrong guess. Paste again at any time to replace the data.",
+						() =>
+							result(
+								"JSON",
+								`An object with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`,
+								treeFacts(
+									config,
+									JSON.stringify(config, null, 2),
+								),
+								viewer(configFormats, "JSON"),
+							),
+					],
+					yaml: [
+						"YAML",
+						"Comments are kept when formatting YAML.",
+						() =>
+							result(
+								"YAML",
+								`One document with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`,
+								treeFacts(config, YAML, [["Documents", 1]]),
+								viewer(configFormats, "YAML"),
+							),
+					],
+					toml: [
+						"TOML",
+						"Same layout as JSON and YAML, plus a count of tables.",
+						() =>
+							result(
+								"TOML",
+								`Settings with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`,
+								treeFacts(config, TOML, [["Tables", 4]]),
+								viewer(configFormats, "TOML"),
+							),
+					],
+					xml: [
+						"XML",
+						"XML can be formatted and copied. It has no conversion in v1.",
+						() => {
+							const d = new DOMParser().parseFromString(
+									XML,
+									"text/xml",
+								),
+								els = [...d.querySelectorAll("*")];
+							const depth = Math.max(
+								...els.map((e) => {
+									let n = 0;
+									for (let p = e; p; p = p.parentElement) n++;
+									return n;
+								}),
+							);
+							const names = [
+								...new Set(els.map((e) => e.tagName)),
+							];
+							const ns = els
+								.flatMap((e) => [...e.attributes])
+								.filter((a) => a.name.startsWith("xmlns"));
+							return result(
+								"XML",
+								`An Atom feed with ${d.querySelectorAll("entry").length} entries.`,
+								sect(
+									"At a glance",
+									dl([
+										...basics(XML),
+										["Root element", "<code>feed</code>"],
+										["Elements", els.length],
+										[
+											"Attributes",
+											els.reduce(
+												(n, e) =>
+													n + e.attributes.length,
+												0,
+											) - ns.length,
+										],
+										["Deepest nesting", `${depth} levels`],
+										["Namespaces", ns.length],
+									]),
+								) +
+									sect(
+										"Elements used",
+										dl(
+											names.map((n) => [
+												`<code>${n}</code>`,
+												els.filter(
+													(e) => e.tagName === n,
+												).length,
+											]),
+										),
+									),
+								plain(code(XML, "XML")),
+							);
+						},
+					],
+					csv: [
+						"CSV",
+						"CSV opens as a table. Blank cells are labelled so they can't be missed.",
+						() => {
+							const cols = Object.keys(orders[0]),
+								t = {
+									order_id: "whole number",
+									placed: "date",
+									country: "text",
+									total: "decimal",
+									coupon: "text",
+									paid: "true or false",
+								};
+							return result(
+								"CSV",
+								`${orders.length} rows and ${cols.length} columns, separated by commas.`,
+								sect(
+									"At a glance",
+									dl([
+										["Size", size(ordersCsv)],
+										["Rows", orders.length],
+										["Columns", cols.length],
+										["Header row", "Yes"],
+									]),
+								) +
+									sect(
+										"Columns",
+										`<table class="cols"><thead><tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col" class="r">Blank</th></tr></thead><tbody>${cols.map((c) => `<tr><td><code>${c}</code></td><td>${t[c]}</td><td class="r">${orders.filter((o) => o[c] === "").length}</td></tr>`).join("")}</tbody></table>`,
+									),
+								viewer(ordersFormats, "Table"),
+							);
+						},
+					],
+					jwt: [
+						"JWT",
+						"Expiry comes first because it is the usual question. Claims use plain words beside their raw names.",
+						() =>
+							result(
+								"a JWT",
+								"It expired 3 hours ago.",
+								sect(
+									"Lifetime",
+									`<div class="life"><div class="bar" role="img" aria-label="Valid for the first hour of the four hours since it was issued"><i style="width:${((EXP - IAT) / (NOW - IAT)) * 100}%"></i></div><div class="ends"><span>Valid for 1 hour</span><span>Now</span></div></div>${dl(
+										[
+											["Issued", at(IAT)],
+											["Expired", at(EXP)],
+										],
+									)}`,
+								) +
+									sect(
+										"Claims",
+										dl(
+											[
+												[
+													"Issued by <code>iss</code>",
+													esc(jwtBody.iss),
+												],
+												[
+													"About <code>sub</code>",
+													jwtBody.sub,
+												],
+												[
+													"Meant for <code>aud</code>",
+													jwtBody.aud,
+												],
+												[
+													"Permissions <code>scope</code>",
+													"orders:read, orders:write",
+												],
+											],
+											"claims",
+										),
+									) +
+									sect(
+										"Signature",
+										`<p style="margin:0"><b>Not verified.</b> Signed with RS256, key <code>2026-11</code>. Anyone can write a token like this, so don't trust its contents without checking the signature.</p>`,
+									),
+								`<div class="part">${plain(code(JSON.stringify(jwtHead, null, 2), "JSON"), "Header")}</div><div class="part">${plain(code(JSON.stringify(jwtBody, null, 2), "JSON"), "Payload")}</div>`,
+							),
+					],
+					base64: [
+						"Base64",
+						"Base64 is unwrapped automatically and the content explained in the same way as a direct paste.",
+						() =>
+							result(
+								"Base64",
+								`Decoded, it is an object with ${Object.keys(secret).length} properties.`,
+								sect(
+									"Encoding",
+									dl([
+										["Encoded size", size(secretB64)],
+										[
+											"Decoded size",
+											size(JSON.stringify(secret)),
+										],
+										["Contains", "JSON"],
+									]),
+								) + sect("What's inside", inside(secret)),
+								plain(
+									code(
+										JSON.stringify(secret, null, 2),
+										"JSON",
+									),
+									"Decoded content",
+								),
+								{ after: " containing JSON" },
+							),
+					],
+					text: [
+						"Plain text",
+						"The honest fallback. When another type is possible, it is offered rather than assumed.",
+						() =>
+							result(
+								"plain text",
+								"It could be YAML, but it reads more like a note.",
+								sect(
+									"At a glance",
+									dl([
+										...basics(text),
+										["Words", text.split(/\s+/).length],
+										["Characters", text.length],
+									]),
+								),
+								plain(code(text, "TEXT"), "Text"),
+								{
+									below: `<div class="row maybe"><p>Not right?</p><button class="btn" data-go="yaml">Read it as YAML</button></div>`,
+								},
+							),
+					],
+					error: [
+						"Error",
+						"The type is still recognised, the problem is explained at its line, and the text is shown as pasted.",
+						() =>
+							result(
+								"JSON",
+								"But line 6 has a mistake, so it can't be read.",
+								sect(
+									"The problem",
+									`<p class="alert"><b>Extra comma on line 6.</b> JSON doesn't allow a comma after the last property. Remove the one after <code>5432</code>.</p>`,
+								) + sect("At a glance", dl(basics(broken))),
+								plain(
+									code(broken, "JSON", {
+										line: 6,
+										msg: "Remove this comma",
+									}),
+									"As pasted",
+								),
+							),
+					],
+					convert: [
+						"Conversion",
+						"Converting is just viewing in another format. Anything lost is listed first, and impossible formats say why when clicked.",
+						() =>
+							result(
+								"JSON",
+								`A list of ${people.length} objects.`,
+								treeFacts(
+									people,
+									JSON.stringify(people, null, 2),
+								),
+								viewer(peopleFormats, "CSV"),
+							),
+					],
+					large: [
+						"Large paste",
+						"Only appears when reading takes longer than a moment. The page stays usable and the work can be cancelled.",
+						() =>
+							shell(
+								`<div><h1 class="lead" style="margin:0">Reading 8.4 MB</h1><progress max="100" value="62" aria-label="Reading data">62%</progress><p class="sum">Looks like JSON so far.</p><div class="row maybe"><button class="btn" data-go="empty">Cancel</button></div></div>`,
+								false,
+							),
+					],
+					base: [
+						"Colours and type",
+						"Contrast ratios are measured live for the theme you are viewing. Text needs 4.5, and control borders and focus rings need 3.",
+						() =>
+							shell(
+								`<div class="base"><section><h2>Colour</h2><div class="sw" id="sw"></div></section><section><h2>Type</h2><p style="font-size:46px;font-weight:650;letter-spacing:-.025em;line-height:1.1">This is JSON, 46 (30 on phones)</p><p style="font-size:17px">Summary, 17. An object with 7 properties.</p><p>Body and facts, 16. The system font, so there is nothing to download.</p><p><code>"code": 14, the system monospace font</code></p></section><section><h2>Icon and controls</h2><div class="row"><span style="width:64px">${LOGO}</span><span style="width:24px">${LOGO}</span><button class="btn main">Copy</button><button class="btn">Start over</button><button class="btn" style="outline:3px solid var(--key);outline-offset:2px">Keyboard focus</button></div></section></div>`,
+								false,
+							),
+					],
+				};
 
-/* ---------- Contrast ---------- */
-const lum = (c) => { const [r, g, b] = c.match(/[\d.]+/g).map((v) => { v /= 255; return v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
-const swatches = () => { $("#sw").innerHTML = [["Ink", "ink", "bg"], ["Quiet text", "soft", "bg"], ["Highlighter", "mark-ink", "mark"], ["Names and focus", "key", "bg"], ["Text values", "str", "bg"], ["Numbers", "num", "bg"], ["Error", "bad", "bad-bg"], ["Quiet text on error", "soft", "bad-bg"], ["Control border", "edge", "bg"]].map(([n, f, b]) => `<div><i style="color:var(--${f});background:var(--${b})">Aa</i>${n}<br><span class="ratio"></span></div>`).join(""); for (const i of document.querySelectorAll("#sw i")) { const s = getComputedStyle(i), a = lum(s.color), b = lum(s.backgroundColor); i.parentElement.querySelector(".ratio").textContent = `${((Math.max(a, b) + .05) / (Math.min(a, b) + .05)).toFixed(1)} to 1`; } };
+				/* ---------- Contrast ---------- */
+				const lum = (c) => {
+					const [r, g, b] = c.match(/[\d.]+/g).map((v) => {
+						v /= 255;
+						return v <= 0.04045
+							? v / 12.92
+							: ((v + 0.055) / 1.055) ** 2.4;
+					});
+					return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+				};
+				const swatches = () => {
+					$("#sw").innerHTML = [
+						["Ink", "ink", "bg"],
+						["Quiet text", "soft", "bg"],
+						["Highlighter", "mark-ink", "mark"],
+						["Names and focus", "key", "bg"],
+						["Text values", "str", "bg"],
+						["Numbers", "num", "bg"],
+						["Error", "bad", "bad-bg"],
+						["Quiet text on error", "soft", "bad-bg"],
+						["Control border", "edge", "bg"],
+					]
+						.map(
+							([n, f, b]) =>
+								`<div><i style="color:var(--${f});background:var(--${b})">Aa</i>${n}<br><span class="ratio"></span></div>`,
+						)
+						.join("");
+					for (const i of document.querySelectorAll("#sw i")) {
+						const s = getComputedStyle(i),
+							a = lum(s.color),
+							b = lum(s.backgroundColor);
+						i.parentElement.querySelector(".ratio").textContent =
+							`${((Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05)).toFixed(1)} to 1`;
+					}
+				};
 
-/* ---------- Review behaviour ---------- */
-$("#screen").innerHTML = Object.entries(SCREENS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
-const show = (id) => { if (!SCREENS[id]) id = "empty"; $("#screen").value = id; $("#note").textContent = SCREENS[id][1]; $("#device").innerHTML = SCREENS[id][2](); if (id === "base") swatches(); $("#paste")?.focus({ preventScroll: true }); };
-const go = (id) => { if (location.hash === `#${id}`) show(id); else location.hash = id; };
-const BY_TYPE = { "a JWT": "jwt", "plain text": "text" };
-addEventListener("hashchange", () => show(location.hash.slice(1)));
-$("#screen").addEventListener("change", (e) => go(e.target.value));
-$("#width").addEventListener("change", (e) => { $("#device").style.width = e.target.value; });
-$("#theme").addEventListener("change", (e) => { if (e.target.value) document.documentElement.dataset.theme = e.target.value; else delete document.documentElement.dataset.theme; if ($("#sw")) swatches(); });
-$("#device").addEventListener("change", (e) => { if (e.target.id === "type") go(BY_TYPE[e.target.value] ?? e.target.value.toLowerCase()); });
-$("#device").addEventListener("input", (e) => { if (e.target.id === "paste") $("#go").textContent = e.target.value.trim() ? "Explain" : "Paste"; });
-/* Stand-in for the real detector: picks the sample screen that best matches the input */
-const guess = (s) => {
-	s = s.trim();
-	if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(s)) return "jwt";
-	if (/^[{[]/.test(s)) { try { JSON.parse(s); return "json"; } catch { return /^\[[\w."-]+\]\s*$/m.test(s) ? "toml" : "error"; } }
-	if (/^<[\w?!]/.test(s)) return "xml";
-	if (/^[A-Za-z0-9+/]{16,}={0,2}$/.test(s) && s.length % 4 === 0) return "base64";
-	const l = s.split("\n"), commas = l[0].split(",").length;
-	if (l.length > 1 && commas > 1 && l.every((x) => x.split(",").length === commas)) return "csv";
-	if (/^[\w.-]+ = /m.test(s)) return "toml";
-	return l.length > 2 && l.every((x) => /^\s*(#.*|- .*|[\w.-]+:( .*)?)?$/.test(x)) ? "yaml" : "text";
-};
-const explain = (s) => { if (!s.trim()) return; go(guess(s)); setTimeout(() => { $("#note").textContent = "Explained straight away. This mock-up picks a matching screen but shows sample data, not yours."; }, 50); };
-document.addEventListener("paste", (e) => { const s = e.clipboardData.getData("text/plain"); const box = $("#paste"); e.preventDefault(); explain(box ? box.value.slice(0, box.selectionStart) + s + box.value.slice(box.selectionEnd) : s); });
-$("#device").addEventListener("keydown", (e) => { if (e.target.id === "paste" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) explain(e.target.value); });
-$("#device").addEventListener("click", (e) => {
-	const b = e.target.closest("button"); if (!b) return;
-	if (b.id === "go" && $("#paste").value.trim()) { explain($("#paste").value); return; }
-	if (b.dataset.go) go(b.dataset.go);
-	if ("copy" in b.dataset) { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); }
-	const f = b.dataset.fmt; if (!f) return;
-	if (typeof formats[f] === "string") { $("#why").textContent = formats[f]; return; }
-	$("#why").textContent = ""; $("#pane").innerHTML = formats[f]();
-	for (const x of document.querySelectorAll("[data-fmt]")) x.setAttribute("aria-pressed", x === b);
-});
-show(location.hash.slice(1) || "jwt");
-}
-</script>
-</body>
+				/* ---------- Review behaviour ---------- */
+				$("#screen").innerHTML = Object.entries(SCREENS)
+					.map(([k, v]) => `<option value="${k}">${v[0]}</option>`)
+					.join("");
+				const show = (id) => {
+					if (!SCREENS[id]) id = "empty";
+					$("#screen").value = id;
+					$("#note").textContent = SCREENS[id][1];
+					$("#device").innerHTML = SCREENS[id][2]();
+					if (id === "base") swatches();
+					$("#paste")?.focus({ preventScroll: true });
+				};
+				const go = (id) => {
+					if (location.hash === `#${id}`) show(id);
+					else location.hash = id;
+				};
+				const BY_TYPE = { "a JWT": "jwt", "plain text": "text" };
+				addEventListener("hashchange", () =>
+					show(location.hash.slice(1)),
+				);
+				$("#screen").addEventListener("change", (e) =>
+					go(e.target.value),
+				);
+				$("#width").addEventListener("change", (e) => {
+					$("#device").style.width = e.target.value;
+				});
+				$("#theme").addEventListener("change", (e) => {
+					if (e.target.value)
+						document.documentElement.dataset.theme = e.target.value;
+					else delete document.documentElement.dataset.theme;
+					if ($("#sw")) swatches();
+				});
+				$("#device").addEventListener("change", (e) => {
+					if (e.target.id === "type")
+						go(
+							BY_TYPE[e.target.value] ??
+								e.target.value.toLowerCase(),
+						);
+				});
+				$("#device").addEventListener("input", (e) => {
+					if (e.target.id === "paste")
+						$("#go").textContent = e.target.value.trim()
+							? "Explain"
+							: "Paste";
+				});
+				/* Stand-in for the real detector: picks the sample screen that best matches the input */
+				const guess = (s) => {
+					s = s.trim();
+					if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(s)) return "jwt";
+					if (/^[{[]/.test(s)) {
+						try {
+							JSON.parse(s);
+							return "json";
+						} catch {
+							return /^\[[\w."-]+\]\s*$/m.test(s)
+								? "toml"
+								: "error";
+						}
+					}
+					if (/^<[\w?!]/.test(s)) return "xml";
+					if (
+						/^[A-Za-z0-9+/]{16,}={0,2}$/.test(s) &&
+						s.length % 4 === 0
+					)
+						return "base64";
+					const l = s.split("\n"),
+						commas = l[0].split(",").length;
+					if (
+						l.length > 1 &&
+						commas > 1 &&
+						l.every((x) => x.split(",").length === commas)
+					)
+						return "csv";
+					if (/^[\w.-]+ = /m.test(s)) return "toml";
+					return l.length > 2 &&
+						l.every((x) =>
+							/^\s*(#.*|- .*|[\w.-]+:( .*)?)?$/.test(x),
+						)
+						? "yaml"
+						: "text";
+				};
+				const explain = (s) => {
+					if (!s.trim()) return;
+					go(guess(s));
+					setTimeout(() => {
+						$("#note").textContent =
+							"Explained straight away. This mock-up picks a matching screen but shows sample data, not yours.";
+					}, 50);
+				};
+				document.addEventListener("paste", (e) => {
+					const s = e.clipboardData.getData("text/plain");
+					const box = $("#paste");
+					e.preventDefault();
+					explain(
+						box
+							? box.value.slice(0, box.selectionStart) +
+									s +
+									box.value.slice(box.selectionEnd)
+							: s,
+					);
+				});
+				$("#device").addEventListener("keydown", (e) => {
+					if (
+						e.target.id === "paste" &&
+						e.key === "Enter" &&
+						(e.ctrlKey || e.metaKey)
+					)
+						explain(e.target.value);
+				});
+				$("#device").addEventListener("click", (e) => {
+					const b = e.target.closest("button");
+					if (!b) return;
+					if (b.id === "go" && $("#paste").value.trim()) {
+						explain($("#paste").value);
+						return;
+					}
+					if (b.dataset.go) go(b.dataset.go);
+					if ("copy" in b.dataset) {
+						b.textContent = "Copied";
+						setTimeout(() => {
+							b.textContent = "Copy";
+						}, 1500);
+					}
+					const f = b.dataset.fmt;
+					if (!f) return;
+					if (typeof formats[f] === "string") {
+						$("#why").textContent = formats[f];
+						return;
+					}
+					$("#why").textContent = "";
+					$("#pane").innerHTML = formats[f]();
+					for (const x of document.querySelectorAll("[data-fmt]"))
+						x.setAttribute("aria-pressed", x === b);
+				});
+				show(location.hash.slice(1) || "jwt");
+			}
+		</script>
+	</body>
 </html>
