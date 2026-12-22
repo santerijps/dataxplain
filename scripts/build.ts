@@ -38,7 +38,10 @@ await Bun.build({
 	outdir,
 	target: "browser",
 	minify: true,
-	define: { WORKER_URL: JSON.stringify(`./${basename(workerFile.path)}`) },
+	define: {
+		WORKER_URL: JSON.stringify(`./${basename(workerFile.path)}`),
+		SERVICE_WORKER_URL: JSON.stringify("./service-worker.js"),
+	},
 });
 
 const page = `${outdir}/index.html`;
@@ -53,6 +56,28 @@ await Bun.write(
 			`${tag}<meta http-equiv="Content-Security-Policy" content="${POLICY}">`,
 	),
 );
+
+// Lists every file above, so that the app can open without a connection.
+const files = [];
+for (const path of [...new Bun.Glob("*").scanSync(outdir)].sort()) {
+	const bytes = await Bun.file(`${outdir}/${path}`).bytes();
+	const hash = new Bun.CryptoHasher("sha256").update(bytes).digest("base64");
+	files.push({
+		path: path === "index.html" ? "./" : `./${path}`,
+		integrity: `sha256-${hash}`,
+	});
+}
+const serviceWorker = await Bun.build({
+	entrypoints: ["./src/service-worker.ts"],
+	outdir,
+	target: "browser",
+	minify: true,
+	define: {
+		FILES: JSON.stringify(files),
+		VERSION: JSON.stringify(Bun.hash(JSON.stringify(files)).toString(36)),
+	},
+});
+if (!serviceWorker.success) throw new Error("The service worker was not built");
 
 for (const path of new Bun.Glob("*").scanSync(outdir)) {
 	const bytes = await Bun.file(`${outdir}/${path}`).bytes();

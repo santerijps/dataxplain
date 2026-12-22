@@ -64,8 +64,8 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 	};
 
 	const { output, changes, format } = view;
-	const heading = (
-		<>
+	return (
+		<section class="output">
 			<div class="bar">
 				<fieldset class="formats">
 					<legend>View as</legend>
@@ -101,12 +101,12 @@ export function Converter({ source, conversion, original }: ConverterProps) {
 					</ul>
 				</div>
 			)}
-		</>
-	);
-	return output.table ? (
-		<TableViewer output={output} table={output.table} heading={heading} />
-	) : (
-		<Viewer key={format} output={output} heading={heading} />
+			{output.table ? (
+				<TableViewer output={output} table={output.table} />
+			) : (
+				<Viewer key={format} output={output} />
+			)}
+		</section>
 	);
 }
 

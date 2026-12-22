@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "preact/hooks";
 import { Converter } from "./converter";
+import { OutputBar } from "./copy";
 import { type DataType, type Fact, type Section, TYPES } from "./types";
 import { Viewer } from "./viewer";
 import type { ReadyExplanation } from "./worker";
@@ -82,7 +83,13 @@ export function Result({ source, explanation, onPickType }: ResultProps) {
 						/>
 					) : (
 						outputs.map((output) => (
-							<Viewer key={output.title} output={output} />
+							<section class="output" key={output.title}>
+								<OutputBar
+									title={output.title}
+									text={output.text}
+								/>
+								<Viewer output={output} />
+							</section>
 						))
 					)}
 				</div>

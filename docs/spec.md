@@ -48,6 +48,9 @@ conversion is impossible (for example a top-level list to TOML), say why.
 - From CSV: a column becomes numbers, or true and false, only if every filled cell is one. Codes
   with leading zeros and numbers longer than 15 digits stay text.
 
+Offline: everything works without a connection after the first visit. A new version is fetched in the
+background and shows after the next refresh.
+
 Size targets: instant up to about 1 MB, usable up to about 10 MB with reduced highlighting.
 
 ## Non-goals for v1
@@ -70,6 +73,8 @@ After v1: OpenAPI specs, then `.http` / `.rest` files.
 | Load each parser on demand                                                  | Keeps the first load tiny                                                   |
 | Format JSON and XML from their original text; show YAML and TOML as written | Rewriting can round large numbers, drop comments or change values           |
 | Strict detection, falling back to plain text                                | A confident wrong answer is the worst outcome                               |
+| Save the app for offline use on the first visit, checking every file's hash | A deployment caught halfway can't leave a broken copy behind                |
+| Keep the previous version's saved files after an update                     | A refresh is enough to update, and tabs that are open keep working          |
 | System fonts                                                                | No font download, no layout shift                                           |
 
 ## Stack
