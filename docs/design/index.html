@@ -301,7 +301,7 @@ const at = (t) => `${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "
 const cw = walk(config);
 
 const SCREENS = {
-	empty: ["Empty", "First view. The cursor is already in the box, and pasting works anywhere on the page. Typing shows an Explain button; phones get a Paste button.", () => shell(`<div class="empty"><label for="paste">Paste your data</label><textarea id="paste" spellcheck="false" placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64 or plain text"></textarea><div class="row"><button class="btn main" data-go="json" id="go">Paste</button><button class="btn" data-go="csv">Choose a file</button><p class="wide">or drop one anywhere</p></div></div>`, false)],
+	empty: ["Empty", "First view, with the cursor already in the box. Try it: pasting explains immediately, anywhere on the page. Typing waits for the Explain button or Ctrl+Enter.", () => shell(`<div class="empty"><label for="paste">Paste your data</label><textarea id="paste" spellcheck="false" placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64 or plain text"></textarea><div class="row"><button class="btn main" data-go="json" id="go">Paste</button><button class="btn" data-go="csv">Choose a file</button><p class="wide">or drop one anywhere</p></div></div>`, false)],
 	json: ["JSON", "The highlighted type is the picker: one click changes a wrong guess. Paste again at any time to replace the data.", () => result("JSON", `An object with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, JSON.stringify(config, null, 2)), viewer(configFormats, "JSON"))],
 	yaml: ["YAML", "Comments are kept when formatting YAML.", () => result("YAML", `One document with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, YAML, [["Documents", 1]]), viewer(configFormats, "YAML"))],
 	toml: ["TOML", "Same layout as JSON and YAML, plus a count of tables.", () => result("TOML", `Settings with ${Object.keys(config).length} properties at the top and ${cw.props} in total.`, treeFacts(config, TOML, [["Tables", 4]]), viewer(configFormats, "TOML"))],
@@ -322,7 +322,7 @@ const swatches = () => { $("#sw").innerHTML = [["Ink", "ink", "bg"], ["Quiet tex
 
 /* ---------- Review behaviour ---------- */
 $("#screen").innerHTML = Object.entries(SCREENS).map(([k, v]) => `<option value="${k}">${v[0]}</option>`).join("");
-const show = (id) => { if (!SCREENS[id]) id = "empty"; $("#screen").value = id; $("#note").textContent = SCREENS[id][1]; $("#device").innerHTML = SCREENS[id][2](); if (id === "base") swatches(); };
+const show = (id) => { if (!SCREENS[id]) id = "empty"; $("#screen").value = id; $("#note").textContent = SCREENS[id][1]; $("#device").innerHTML = SCREENS[id][2](); if (id === "base") swatches(); $("#paste")?.focus({ preventScroll: true }); };
 const go = (id) => { if (location.hash === `#${id}`) show(id); else location.hash = id; };
 const BY_TYPE = { "a JWT": "jwt", "plain text": "text" };
 addEventListener("hashchange", () => show(location.hash.slice(1)));
@@ -330,9 +330,25 @@ $("#screen").addEventListener("change", (e) => go(e.target.value));
 $("#width").addEventListener("change", (e) => { $("#device").style.width = e.target.value; });
 $("#theme").addEventListener("change", (e) => { if (e.target.value) document.documentElement.dataset.theme = e.target.value; else delete document.documentElement.dataset.theme; if ($("#sw")) swatches(); });
 $("#device").addEventListener("change", (e) => { if (e.target.id === "type") go(BY_TYPE[e.target.value] ?? e.target.value.toLowerCase()); });
-$("#device").addEventListener("input", (e) => { if (e.target.id === "paste") $("#go").textContent = e.target.value ? "Explain" : "Paste"; });
+$("#device").addEventListener("input", (e) => { if (e.target.id === "paste") $("#go").textContent = e.target.value.trim() ? "Explain" : "Paste"; });
+/* Stand-in for the real detector: picks the sample screen that best matches the input */
+const guess = (s) => {
+	s = s.trim();
+	if (/^eyJ[\w-]+\.[\w-]+\.[\w-]*$/.test(s)) return "jwt";
+	if (/^[{[]/.test(s)) { try { JSON.parse(s); return "json"; } catch { return /^\[[\w."-]+\]\s*$/m.test(s) ? "toml" : "error"; } }
+	if (/^<[\w?!]/.test(s)) return "xml";
+	if (/^[A-Za-z0-9+/]{16,}={0,2}$/.test(s) && s.length % 4 === 0) return "base64";
+	const l = s.split("\n"), commas = l[0].split(",").length;
+	if (l.length > 1 && commas > 1 && l.every((x) => x.split(",").length === commas)) return "csv";
+	if (/^[\w.-]+ = /m.test(s)) return "toml";
+	return l.length > 2 && l.every((x) => /^\s*(#.*|- .*|[\w.-]+:( .*)?)?$/.test(x)) ? "yaml" : "text";
+};
+const explain = (s) => { if (!s.trim()) return; go(guess(s)); setTimeout(() => { $("#note").textContent = "Explained straight away. This mock-up picks a matching screen but shows sample data, not yours."; }, 50); };
+document.addEventListener("paste", (e) => { const s = e.clipboardData.getData("text/plain"); const box = $("#paste"); e.preventDefault(); explain(box ? box.value.slice(0, box.selectionStart) + s + box.value.slice(box.selectionEnd) : s); });
+$("#device").addEventListener("keydown", (e) => { if (e.target.id === "paste" && e.key === "Enter" && (e.ctrlKey || e.metaKey)) explain(e.target.value); });
 $("#device").addEventListener("click", (e) => {
 	const b = e.target.closest("button"); if (!b) return;
+	if (b.id === "go" && $("#paste").value.trim()) { explain($("#paste").value); return; }
 	if (b.dataset.go) go(b.dataset.go);
 	if ("copy" in b.dataset) { b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 1500); }
 	const f = b.dataset.fmt; if (!f) return;

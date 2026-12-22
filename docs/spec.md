@@ -29,7 +29,14 @@ For every type:
 - Formatted, highlighted view with a copy button.
 - Errors that point to the line.
 
-Input is by paste anywhere on the page, dropping or choosing a file, or typing.
+Input:
+
+- **Pasting explains immediately**, with no button to press, whether by keyboard, menu or the Paste
+  button. It works anywhere on the page, including on a result, where it replaces the data. If the
+  box already has typed text, the paste goes in at the cursor and the whole box is explained.
+- **Dropping or choosing a file** also explains immediately.
+- **Typing never triggers an explanation by itself.** An Explain button appears once there is text;
+  Ctrl+Enter (Cmd+Enter on Mac) does the same.
 
 Conversion between JSON, YAML, TOML and CSV, listing anything that is lost or changed. When a
 conversion is impossible (for example a top-level list to TOML), say why.
