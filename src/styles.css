@@ -462,18 +462,6 @@ dd {
 	font-size: 0.9375rem;
 }
 
-/* Leaves room for the copy button on phones. */
-@media (max-width: 30rem) {
-	.formats legend {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		overflow: hidden;
-		clip-path: inset(50%);
-	}
-}
-
 .formats button {
 	min-height: 2.75rem;
 	padding-inline: 0.625rem;
@@ -492,6 +480,26 @@ dd {
 	color: var(--quiet);
 	text-decoration: line-through;
 	cursor: not-allowed;
+}
+
+/* Leaves room for the copy button on phones. */
+@media (max-width: 30rem) {
+	.formats legend {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	.formats {
+		margin-inline-start: -0.375rem;
+	}
+
+	.formats button {
+		padding-inline: 0.375rem;
+	}
 }
 
 .why {
