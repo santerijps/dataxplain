@@ -296,4 +296,49 @@ export const samples: Sample[] = [
 		source: "| a | b |\n| - | - |\n| 1 | 2 |",
 	},
 	{ name: "template", type: "text", source: "{{ user.name }}" },
+	{
+		name: "broken with declaration",
+		type: "xml",
+		source: '<?xml version="1.0"?>\n<a><b></a>',
+	},
+	{
+		name: "HTML fragment",
+		type: "text",
+		alternative: "xml",
+		source: "<p>One<br>Two</p>",
+	},
+	{
+		name: "XML with a mistake",
+		type: "text",
+		alternative: "xml",
+		source: "<a><b></a>",
+	},
+	{
+		name: "one uneven row",
+		type: "text",
+		alternative: "csv",
+		source: "a,b,c\n1,2,3\n4,5,6\n7,8,9\n1,2,3\n4,5",
+	},
+	{ name: "spreadsheet without header", type: "csv", source: "1\t2\n3\t4" },
+	{
+		name: "Helm values",
+		type: "yaml",
+		source: "image:\n  tag: v1\n# comment\nargs: ['--x', \"--y\"]\nurl: https://example.com:8080/a",
+	},
+	{
+		name: "Pyproject",
+		type: "toml",
+		source: '[tool.ruff]\nline-length = 100\n[tool.ruff.lint]\nselect = ["E", "F"]',
+	},
+	{
+		name: "YAML indented with tabs",
+		type: "text",
+		alternative: "yaml",
+		source: "web:\n\timage: nginx\n\tport: 80",
+	},
+	{
+		name: "Makefile",
+		type: "text",
+		source: "build: main.c\n\tcc -o app main.c\nclean:\n\trm -f app",
+	},
 ];

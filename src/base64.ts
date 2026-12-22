@@ -8,6 +8,7 @@ export interface Decoded {
 
 const DATA_URL = /^data:([\w.+-]+\/[\w.+-]+)?(?:;[\w-]+=[^;,]*)*;base64,/i;
 // Control characters other than tab, line feed and carriage return.
+// eslint-disable-next-line no-control-regex
 const CONTROL = /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/;
 
 const SIGNATURES: [name: string, bytes: number[]][] = [

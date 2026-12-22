@@ -440,6 +440,81 @@ dd {
 	color: var(--quiet);
 }
 
+/* Tables */
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.875rem;
+	font-variant-numeric: tabular-nums;
+}
+
+th,
+td {
+	border-bottom: 1px solid var(--line);
+	text-align: start;
+}
+
+.columns th,
+.columns td {
+	padding: 0.4375rem 0.5rem 0.4375rem 0;
+}
+
+.columns th {
+	color: var(--quiet);
+	font-weight: 400;
+}
+
+.columns :is(th, td):nth-child(3) {
+	padding-inline-end: 0;
+	text-align: end;
+}
+
+.table {
+	max-height: max(24rem, 75dvh);
+	border: 1px solid var(--line);
+	border-radius: 10px;
+	overflow: auto;
+}
+
+.table table {
+	border-collapse: separate;
+	border-spacing: 0;
+	table-layout: fixed;
+}
+
+.table :is(th, td) {
+	/* ROW_HEIGHT in table.tsx must match. */
+	height: 37px;
+	padding: 0 0.875rem;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.table .spacer td {
+	padding: 0;
+	border: 0;
+}
+
+.table th {
+	position: sticky;
+	top: 0;
+	background: var(--background);
+	font-weight: 650;
+}
+
+.table .number {
+	color: var(--quiet);
+	font-weight: 400;
+	text-align: end;
+}
+
+.table .blank {
+	color: var(--quiet);
+	font-style: italic;
+}
+
 @media (min-width: 700px) {
 	.app {
 		padding-inline: 2.25rem;

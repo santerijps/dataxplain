@@ -9,7 +9,16 @@ let isBusy = false;
 
 /** Starts the worker ahead of time, so that the first paste is instant. */
 export function warmUp(): Worker {
-	worker ??= new Worker(url, { type: "module" });
+	if (worker) return worker;
+	// A worker started from a blob follows the page's security policy. One started
+	// straight from its address wouldn't, and could contact other sites.
+	const address = new URL(url, location.href).href;
+	const blob = URL.createObjectURL(
+		new Blob([`import ${JSON.stringify(address)};`], {
+			type: "text/javascript",
+		}),
+	);
+	worker = new Worker(blob, { type: "module" });
 	return worker;
 }
 
