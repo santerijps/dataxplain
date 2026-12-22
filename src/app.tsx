@@ -138,7 +138,18 @@ export function App() {
 				)}
 			</main>
 			<footer class="foot">
-				Your data stays in this browser. Nothing is uploaded or saved.
+				<p>
+					Your data stays in this browser. Nothing is uploaded or
+					saved.
+				</p>
+				{/* A new tab, so that the data on this page isn't lost. */}
+				<a
+					href="https://github.com/santerijps/dataxplain"
+					target="_blank"
+					rel="noopener noreferrer"
+				>
+					Source code on GitHub
+				</a>
 			</footer>
 		</div>
 	);

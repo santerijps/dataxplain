@@ -107,6 +107,20 @@ main {
 	font-size: 0.875rem;
 }
 
+.foot p {
+	margin: 0;
+}
+
+.foot a {
+	display: inline-block;
+	padding-block: 0.25rem;
+	color: inherit;
+}
+
+.foot a:hover {
+	color: var(--ink);
+}
+
 .button {
 	min-height: 2.75rem;
 	padding-inline: 1rem;
@@ -633,6 +647,10 @@ td {
 @media (min-width: 1080px) {
 	.app {
 		padding-inline: 3.5rem;
+	}
+
+	.foot {
+		text-align: center;
 	}
 
 	.empty {
