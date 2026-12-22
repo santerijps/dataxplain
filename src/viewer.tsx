@@ -1,5 +1,6 @@
+import type { ComponentChildren } from "preact";
 import { useLayoutEffect, useRef } from "preact/hooks";
-import { Copy } from "./copy";
+import { OutputBar } from "./copy";
 import { highlight } from "./highlight";
 import { useWindow } from "./window";
 import type { ReadyOutput } from "./worker";
@@ -11,7 +12,13 @@ const MAX_LINES = 700_000;
 /** Keeps a minified file on one line from freezing the page. */
 const MAX_LINE_LENGTH = 5000;
 
-export function Viewer({ output }: { output: ReadyOutput }) {
+interface ViewerProps {
+	output: ReadyOutput;
+	/** Replaces the title and copy button. */
+	heading?: ComponentChildren;
+}
+
+export function Viewer({ output, heading }: ViewerProps) {
 	const { title, text, language, lineStarts, error } = output;
 	const box = useRef<HTMLDivElement>(null);
 
@@ -59,10 +66,7 @@ export function Viewer({ output }: { output: ReadyOutput }) {
 
 	return (
 		<section class="output">
-			<div class="bar">
-				<h2>{title}</h2>
-				<Copy text={text} label={title} />
-			</div>
+			{heading ?? <OutputBar title={title} text={text} />}
 			{isCut && (
 				<p class="cut">
 					Some of this is too long to show in full. Copy includes

@@ -18,3 +18,12 @@ export function Copy({ text, label }: { text: string; label: string }) {
 		</button>
 	);
 }
+
+export function OutputBar({ title, text }: { title: string; text: string }) {
+	return (
+		<div class="bar">
+			<h2>{title}</h2>
+			<Copy text={text} label={title} />
+		</div>
+	);
+}

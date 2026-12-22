@@ -91,6 +91,18 @@ export interface Output {
 	error?: { line: number; message: string };
 }
 
+/** The types that can be converted to each other. */
+export const FORMATS = ["json", "yaml", "toml", "csv"] as const;
+export type Format = (typeof FORMATS)[number];
+
+export interface Convertible {
+	from: Format;
+	/** Why the data doesn't fit some formats. */
+	unavailable: Partial<Record<Format, string>>;
+	/** What to convert, when it isn't simply what was pasted. */
+	source?: string;
+}
+
 export interface Explanation {
 	type: DataType;
 	/** Follows the type in the headline, such as "containing JSON". */
@@ -100,4 +112,6 @@ export interface Explanation {
 	summary: string;
 	sections: Section[];
 	outputs: Output[];
+	/** Missing when the data can't be converted at all. */
+	conversion?: Convertible;
 }

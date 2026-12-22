@@ -41,6 +41,13 @@ Input:
 Conversion between JSON, YAML, TOML and CSV, listing anything that is lost or changed. When a
 conversion is impossible (for example a top-level list to TOML), say why.
 
+- Numbers keep every digit, and names keep their order. The exception is TOML input, whose reader
+  rounds very long decimals and cuts times to milliseconds; both are reported.
+  It also moves names that are whole numbers to the front, which means nothing in TOML.
+- To CSV: nested objects become columns such as `address.city`, and lists become JSON in a cell.
+- From CSV: a column becomes numbers, or true and false, only if every filled cell is one. Codes
+  with leading zeros and numbers longer than 15 digits stay text.
+
 Size targets: instant up to about 1 MB, usable up to about 10 MB with reduced highlighting.
 
 ## Non-goals for v1

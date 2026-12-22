@@ -1,4 +1,9 @@
-import type { WorkerRequest, WorkerResponse } from "./worker";
+import type {
+	ConvertRequest,
+	ConvertResponse,
+	ExplainRequest,
+	ExplainResponse,
+} from "./worker";
 
 /** Set by the build. The dev server uses a fixed address. */
 declare const WORKER_URL: string;
@@ -31,15 +36,16 @@ export function cancel() {
 	warmUp();
 }
 
-export function read(
-	request: WorkerRequest,
-	onDone: (response: WorkerResponse) => void,
+/** Only one thing is worked on at a time: a new request replaces the last. */
+function ask<Response>(
+	request: ExplainRequest | ConvertRequest,
+	onDone: (response: Response) => void,
 	onError: () => void,
 ) {
 	cancel();
 	const current = warmUp();
 	isBusy = true;
-	current.onmessage = (event: MessageEvent<WorkerResponse>) => {
+	current.onmessage = (event: MessageEvent<Response>) => {
 		isBusy = false;
 		onDone(event.data);
 	};
@@ -49,3 +55,15 @@ export function read(
 	};
 	current.postMessage(request);
 }
+
+export const askToExplain = (
+	request: Omit<ExplainRequest, "kind">,
+	onDone: (response: ExplainResponse) => void,
+	onError: () => void,
+) => ask({ kind: "explain", ...request }, onDone, onError);
+
+export const askToConvert = (
+	request: Omit<ConvertRequest, "kind">,
+	onDone: (response: ConvertResponse) => void,
+	onError: () => void,
+) => ask({ kind: "convert", ...request }, onDone, onError);

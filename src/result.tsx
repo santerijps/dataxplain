@@ -1,19 +1,28 @@
 import { useEffect, useRef } from "preact/hooks";
+import { Converter } from "./converter";
 import { type DataType, type Fact, type Section, TYPES } from "./types";
-import { TableViewer } from "./table";
 import { Viewer } from "./viewer";
 import type { ReadyExplanation } from "./worker";
 
 interface ResultProps {
+	source: string;
 	explanation: ReadyExplanation;
 	onPickType: (type: DataType) => void;
 }
 
 const typeNames = Object.entries(TYPES) as [DataType, string][];
 
-export function Result({ explanation, onPickType }: ResultProps) {
-	const { type, suffix, alternative, summary, sections, outputs } =
-		explanation;
+export function Result({ source, explanation, onPickType }: ResultProps) {
+	const {
+		type,
+		suffix,
+		alternative,
+		summary,
+		sections,
+		outputs,
+		conversion,
+	} = explanation;
+	const [first] = outputs;
 	const heading = useRef<HTMLHeadingElement>(null);
 
 	// Tells screen readers what was found, and lets the next paste work anywhere.
@@ -65,16 +74,16 @@ export function Result({ explanation, onPickType }: ResultProps) {
 					))}
 				</div>
 				<div>
-					{outputs.map((output) =>
-						output.table ? (
-							<TableViewer
-								key={output.title}
-								output={output}
-								table={output.table}
-							/>
-						) : (
+					{conversion && first ? (
+						<Converter
+							source={conversion.source ?? source}
+							conversion={conversion}
+							original={first}
+						/>
+					) : (
+						outputs.map((output) => (
 							<Viewer key={output.title} output={output} />
-						),
+						))
 					)}
 				</div>
 			</div>
