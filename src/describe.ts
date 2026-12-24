@@ -28,6 +28,9 @@ export interface Read {
 }
 
 const MAX_NAMES = 50;
+/** How many characters of a value to show, and how many names or items. */
+const MAX_PREVIEW = 100;
+const MAX_PREVIEWED = 4;
 
 export const byteLength = (text: string) =>
 	new TextEncoder().encode(text).length;
@@ -69,7 +72,7 @@ export function explainMistake(
 			: `line ${formatNumber(line)}`;
 	return {
 		type,
-		summary: `But ${place} has a mistake, so it can't be read.`,
+		summary: `${place.replace(/^l/, "L")} has a mistake, so it can't be read.`,
 		sections: [
 			{
 				kind: "problem",
@@ -127,6 +130,50 @@ function describe(value: unknown): string {
 	}
 }
 
+/** A short look at the value itself, if it can be shown exactly. */
+function preview(value: unknown): string | undefined {
+	if (Array.isArray(value)) {
+		const [first] = value;
+		return isObject(first)
+			? listNames(Object.keys(first))
+			: listNames(value.slice(0, MAX_PREVIEWED + 1).map(previewItem));
+	}
+	if (isObject(value)) return listNames(Object.keys(value));
+	return previewItem(value);
+}
+
+function previewItem(value: unknown): string | undefined {
+	switch (typeof value) {
+		case "string": {
+			const start = value.slice(0, MAX_PREVIEW).trim();
+			return value.length > MAX_PREVIEW ? `${start} …` : start;
+		}
+		case "boolean":
+		case "bigint":
+			return `${value}`;
+		case "number": {
+			// Longer ones may have been rounded when they were read.
+			const text = `${value}`;
+			return text.length <= 15 ? text : undefined;
+		}
+		default:
+			return undefined;
+	}
+}
+
+/** Leaves the list out if any of it can't be shown. */
+function listNames(names: (string | undefined)[]): string | undefined {
+	if (!names.every(Boolean)) return undefined;
+	const shown = names.slice(0, MAX_PREVIEWED).join(", ");
+	return names.length > MAX_PREVIEWED ? `${shown} …` : shown;
+}
+
+function describeWithValue(value: unknown): Pick<Fact, "value" | "note"> {
+	const kind = describe(value);
+	const shown = preview(value);
+	return shown ? { value: shown, note: kind } : { value: kind };
+}
+
 function limitNames(facts: Fact[], total: number): Fact[] {
 	return total > MAX_NAMES
 		? [
@@ -165,7 +212,7 @@ export function describeInside(
 		if (entries.length === 0) return [];
 		const facts = entries.slice(0, MAX_NAMES).map(([name, child]) => ({
 			label: name,
-			value: describe(child),
+			...describeWithValue(child),
 			isName: true,
 		}));
 		return [

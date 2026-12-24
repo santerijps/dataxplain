@@ -198,12 +198,6 @@ export function explainCsv(text: string): Explanation {
 		});
 	}
 	sections.push(
-		glance([
-			{ label: "Size", value: formatSize(byteLength(text)) },
-			{ label: "Rows", value: formatNumber(starts.length) },
-			{ label: "Columns", value: formatNumber(columns.length) },
-			{ label: "Header row", value: header ? "Yes" : "No" },
-		]),
 		{
 			kind: "columns",
 			title: "Columns",
@@ -216,6 +210,12 @@ export function explainCsv(text: string): Explanation {
 				})),
 			more: Math.max(0, columns.length - MAX_COLUMNS_LISTED),
 		},
+		glance([
+			{ label: "Size", value: formatSize(byteLength(text)) },
+			{ label: "Rows", value: formatNumber(starts.length) },
+			{ label: "Columns", value: formatNumber(columns.length) },
+			{ label: "Header row", value: header ? "Yes" : "No" },
+		]),
 	);
 
 	const table: Table = {

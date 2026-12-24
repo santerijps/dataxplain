@@ -11,8 +11,8 @@ export function ViewAs<Name extends string>({
 	onPick,
 }: ViewAsProps<Name>) {
 	return (
-		<fieldset class="formats">
-			<legend>View as</legend>
+		<fieldset class="tabs">
+			<legend class="hidden">Show</legend>
 			{options.map(({ name, label, unavailable }) => (
 				<button
 					key={name}

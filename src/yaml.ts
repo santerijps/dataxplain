@@ -116,15 +116,15 @@ export function explainYaml(text: string): Read {
 			? summarise(value, properties)
 			: `${formatNumber(documents.length)} documents in one, separated by ---.`,
 		sections: [
+			...describeInside(
+				value,
+				isSingle ? undefined : "Each document has",
+			),
 			glance([
 				...basics(text),
 				{ label: "Documents", value: formatNumber(documents.length) },
 				...shapeFacts(properties, depth),
 			]),
-			...describeInside(
-				value,
-				isSingle ? undefined : "Each document has",
-			),
 		],
 		conversion: describeConversion("yaml", value),
 		// Shown as written: rewriting could lose comments or change values.

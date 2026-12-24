@@ -34,9 +34,31 @@ describe("JSON", () => {
 			Lines: "1",
 			Properties: "4",
 			"Deepest nesting": "2 levels",
-			id: "number",
-			tags: "list of 1",
-			owner: "object, 1 property",
+			id: "1",
+			tags: "a",
+			owner: "name",
+		});
+	});
+
+	test("shows a short look at each value, with its type", async () => {
+		const result = await read(
+			JSON.stringify({
+				note: "x".repeat(200),
+				empty: "",
+				items: [{ sku: "A", qty: 1 }],
+				codes: [1, 2, 3, 4, 5],
+				nested: [[1]],
+			}).replace("{", '{"id":12345678901234567890,'),
+		);
+		expect(result.sections[0]).toMatchObject({
+			facts: [
+				{ label: "id", value: "number" },
+				{ label: "note", value: `${"x".repeat(100)} …`, note: "text" },
+				{ label: "empty", value: "text" },
+				{ label: "items", value: "sku, qty", note: "list of 1" },
+				{ label: "codes", value: "1, 2, 3, 4 …", note: "list of 5" },
+				{ label: "nested", value: "list of 1" },
+			],
 		});
 	});
 
@@ -63,7 +85,7 @@ describe("JSON", () => {
 	test("points to the line with a mistake", async () => {
 		const result = await read('{\n  "a": 1,\n}');
 		expect(result.summary).toBe(
-			"But line 2 has a mistake, so it can't be read.",
+			"Line 2 has a mistake, so it can't be read.",
 		);
 		expect(result.outputs[0]?.error).toEqual({
 			line: 2,
@@ -119,6 +141,20 @@ describe("JWT", () => {
 		expect(facts(await read(makeJwt({ exp: 1e20 })))).toMatchObject({
 			exp: "100000000000000000000",
 		});
+	});
+
+	test("names what the token is for, if it's short", async () => {
+		const summary = async (aud: unknown) =>
+			(await read(makeJwt({ aud }))).summary;
+		expect(await summary("orders")).toBe(
+			"A token for orders. It never expires.",
+		);
+		expect(await summary("x".repeat(41))).toBe("It never expires.");
+	});
+
+	test("keeps the parts as they were pasted", async () => {
+		const token = makeJwt({ sub: "1" });
+		expect((await read(`Bearer ${token}`)).token?.join(".")).toBe(token);
 	});
 
 	test("warns that the signature isn't checked", async () => {
@@ -177,7 +213,7 @@ describe("plain text", () => {
 describe("picking a type by hand", () => {
 	test("always gets an answer", async () => {
 		expect((await read("hello there", "json")).summary).toStartWith(
-			"But line 1",
+			"Line 1",
 		);
 		expect((await read("hello there", "jwt")).sections[0]?.kind).toBe(
 			"problem",
@@ -247,9 +283,9 @@ describe("TOML", () => {
 		expect(facts(result)).toMatchObject({
 			Tables: "2",
 			Properties: "8",
-			big: "number",
+			big: "9223372036854775807",
 			when: "date or time",
-			a: "object, 1 property",
+			a: "list",
 		});
 		expect(result.outputs[0]?.text).toBe(small);
 	});
