@@ -18,6 +18,8 @@ export interface Fact {
 	value: string;
 	/** The name used in the data itself, shown beside a plain-word label. */
 	raw?: string;
+	/** More about the value, such as its type. */
+	note?: string;
 	/** The label is a name from the data, not our own wording. */
 	isName?: boolean;
 	/** The value is something to copy or type, such as an address. */
@@ -25,12 +27,12 @@ export interface Fact {
 }
 
 interface FactsSection {
-	kind: "facts" | "claims";
+	kind: "facts";
 	title: string;
 	facts: Fact[];
 }
 
-interface LifetimeSection {
+export interface LifetimeSection {
 	kind: "lifetime";
 	title: string;
 	/** Share of the bar to fill, from 0 to 1. */
@@ -212,8 +214,10 @@ export interface Explanation {
 	outputs: Output[];
 	/** Missing when the data can't be converted at all. */
 	conversion?: Convertible;
-	/** Shown first, if the data describes an API. */
+	/** The parts of a JWT, as they were pasted. */
+	token?: string[];
+	/** Listed after the sections, if the data describes an API. */
 	api?: Api;
-	/** Shown first, if the data is a file with HTTP requests. */
+	/** Listed after the sections, if the data is a file with HTTP requests. */
 	requests?: RequestInfo[];
 }

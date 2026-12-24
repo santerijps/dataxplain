@@ -1,44 +1,17 @@
-import { useState } from "preact/hooks";
-import { Copy } from "./copy";
 import { findLines } from "./lines";
 import { OperationList } from "./operations";
 import type { RequestInfo, RequestItem } from "./types";
-import { ViewAs } from "./view-as";
 import { Viewer } from "./viewer";
-import type { ReadyOutput } from "./worker";
 
-interface RequestsViewerProps {
-	requests: RequestInfo[];
-	original: ReadyOutput;
-}
-
-const VIEWS = [
-	{ name: "requests", label: "Requests" },
-	{ name: "original", label: "Original" },
-] as const;
-
-export function RequestsViewer({ requests, original }: RequestsViewerProps) {
-	const [view, setView] = useState<"requests" | "original">("requests");
+export function RequestsList({ requests }: { requests: RequestInfo[] }) {
 	return (
-		<section class="output">
-			<div class="bar">
-				<ViewAs options={[...VIEWS]} current={view} onPick={setView} />
-				{view === "original" && (
-					<Copy text={original.text} label="Original" />
-				)}
-			</div>
-			{view === "original" ? (
-				<Viewer output={original} />
-			) : (
-				<OperationList
-					groups={[{ name: "", items: requests }]}
-					one="request"
-					searchLabel="Find a request"
-				>
-					{(request) => <RequestDetails request={request} />}
-				</OperationList>
-			)}
-		</section>
+		<OperationList
+			groups={[{ name: "", items: requests }]}
+			one="request"
+			searchLabel="Find a request"
+		>
+			{(request) => <RequestDetails request={request} />}
+		</OperationList>
 	);
 }
 

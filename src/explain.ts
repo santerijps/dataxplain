@@ -120,11 +120,11 @@ function explainJson(text: string): Read {
 		type: "json",
 		summary: summarise(value, result.properties),
 		sections: [
+			...describeInside(value),
 			glance([
 				...basics(text),
 				...shapeFacts(result.properties, result.depth),
 			]),
-			...describeInside(value),
 		],
 		conversion: describeConversion("json", value),
 		outputs: [
@@ -156,6 +156,7 @@ const CLAIMS: Record<string, string> = {
 	nonce: "One-time value",
 };
 const TIME_CLAIMS = ["iat", "nbf", "exp"];
+const MAX_AUDIENCE = 40;
 
 /** JWT times are in seconds. Returns milliseconds, if it is a usable time. */
 function readTime(value: unknown): number | undefined {
@@ -207,18 +208,27 @@ function explainJwt(text: string, now: number, timeZone?: string): Explanation {
 
 	const sections: Section[] = [section];
 	if (claims.length > 0)
-		sections.push({ kind: "claims", title: "Claims", facts: claims });
+		sections.push({ kind: "facts", title: "Claims", facts: claims });
 	sections.push(describeSignature(jwt));
 	return {
 		type: "jwt",
-		summary,
+		summary: `${nameToken(jwt.claims.aud)}${summary}`,
 		sections,
+		token: jwt.parts,
 		outputs: [
-			{ title: "Header", text: pretty(jwt.header), language: "json" },
 			{ title: "Payload", text: pretty(jwt.payload), language: "json" },
+			{ title: "Header", text: pretty(jwt.header), language: "json" },
 		],
 	};
 }
+
+/** Names what the token is for, unless that would crowd the headline. */
+const nameToken = (audience: unknown) =>
+	typeof audience === "string" &&
+	audience !== "" &&
+	audience.length <= MAX_AUDIENCE
+		? `A token for ${audience}. `
+		: "";
 
 function pretty(text: string): string {
 	const result = formatJson(text);
@@ -352,6 +362,7 @@ async function explainBase64(
 		},
 		summary: inner.summary,
 		sections: [encoding(label.replace(/^an? /, "")), ...inner.sections],
+		token: inner.token,
 		api: inner.api,
 		requests: inner.requests,
 		outputs: inner.outputs.map((output) =>
@@ -372,7 +383,7 @@ function notReadable(
 ): Explanation {
 	return {
 		type,
-		summary: "But it can't be read as one.",
+		summary: `This can't be read as ${TYPES[type]}.`,
 		sections: [
 			{ kind: "problem", title: "The problem", strong, text: help },
 			glance(basics(text)),

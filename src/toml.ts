@@ -101,12 +101,12 @@ export function explainToml(text: string): Explanation {
 		type: "toml",
 		summary: summarise(value, properties),
 		sections: [
+			...describeInside(value),
 			glance([
 				...basics(text),
 				{ label: "Tables", value: formatNumber(countTables(text)) },
 				...shapeFacts(properties, depth),
 			]),
-			...describeInside(value),
 		],
 		conversion: describeConversion("toml", value),
 		// Shown as written: rewriting could lose comments or change values.

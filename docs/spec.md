@@ -1,6 +1,6 @@
 # Dataxplain: v1 spec
 
-Status: plan agreed 2026-12-22. Designs approved the same day.
+Status: plan agreed 2026-12-22. Redesigned 2026-12-24, see [Screens](#screens).
 
 ## Problem
 
@@ -38,6 +38,19 @@ Input:
 - **Typing never triggers an explanation by itself.** An Explain button appears once there is text;
   Ctrl+Enter (Cmd+Enter on Mac) does the same.
 
+## Screens
+
+- **Start:** a box to paste into, with a few invented examples to try.
+- **Result:** the answer as one big sentence across the top, with the type picker above it. Below, the
+  explanation is on the left and the formatted data on the right, always visible. Each side scrolls on
+  its own, so a long file never stretches the page.
+- **Tabs** above the explanation switch it to the other formats, or to a token's payload and header.
+- **Your data** shows CSV as a table, a JWT split into its three parts, and Base64 decoded. If there is a
+  mistake, its line is marked.
+- On small screens the data comes first, in a short box, and the page scrolls as usual.
+
+## Conversion
+
 Conversion between JSON, YAML, TOML and CSV, listing anything that is lost or changed. When a
 conversion is impossible (for example a top-level list to TOML), say why.
 
@@ -69,7 +82,7 @@ JSON or YAML that is an OpenAPI 3 or Swagger 2.0 spec is recognised as one, and 
 plain JSON or YAML.
 
 - Summary: version, number of endpoints and data types, addresses, and ways to sign in.
-- Endpoints, grouped as in the spec. Each opens to show its parameters, what to send and the answers.
+- Endpoints, listed after the summary and grouped as in the spec. Each opens to show its parameters, what to send and the answers.
   Types open in place. A search appears above 20 endpoints.
 - "Worth fixing" only lists what is certainly wrong: types and ways to sign in that aren't defined,
   path parameters that aren't described, and repeated operation IDs.

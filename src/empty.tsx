@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import { EXAMPLES } from "./examples";
 
 interface EmptyProps {
 	problem?: string;
@@ -33,49 +34,66 @@ export function Empty({ problem, onExplain }: EmptyProps) {
 					? "Your browser didn't allow the button to paste. Paste into the box instead."
 					: problem}
 			</p>
-			<textarea
-				id="paste"
-				ref={box}
-				value={text}
-				spellcheck={false}
-				autocomplete="off"
-				placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64, OpenAPI, HTTP files or plain text"
-				onInput={(event) => setText(event.currentTarget.value)}
-				onKeyDown={(event) => {
-					if (
-						event.key !== "Enter" ||
-						!(event.ctrlKey || event.metaKey)
-					)
-						return;
-					event.preventDefault();
-					if (hasText) onExplain(text);
-				}}
-			/>
-			<div class="row">
-				<button
-					type="button"
-					class="button main"
-					onClick={() => (hasText ? onExplain(text) : paste())}
-				>
-					{hasText ? "Explain" : "Paste"}
-				</button>
-				<button
-					type="button"
-					class="button"
-					onClick={() => picker.current?.click()}
-				>
-					Choose a file
-				</button>
-				<input
-					ref={picker}
-					type="file"
-					hidden
-					onChange={(event) => {
-						const [file] = event.currentTarget.files ?? [];
-						if (file) onExplain(file);
+			<div class="card">
+				<textarea
+					id="paste"
+					ref={box}
+					value={text}
+					spellcheck={false}
+					autocomplete="off"
+					placeholder="JSON, YAML, TOML, XML, CSV, JWT, Base64, OpenAPI, HTTP files or plain text"
+					onInput={(event) => setText(event.currentTarget.value)}
+					onKeyDown={(event) => {
+						if (
+							event.key !== "Enter" ||
+							!(event.ctrlKey || event.metaKey)
+						)
+							return;
+						event.preventDefault();
+						if (hasText) onExplain(text);
 					}}
 				/>
-				<p class="wide">or drop one anywhere</p>
+				<div class="row">
+					<button
+						type="button"
+						class="button main"
+						onClick={() => (hasText ? onExplain(text) : paste())}
+					>
+						{hasText ? "Explain" : "Paste"}
+					</button>
+					<button
+						type="button"
+						class="button"
+						onClick={() => picker.current?.click()}
+					>
+						Choose a file
+					</button>
+					<input
+						ref={picker}
+						type="file"
+						hidden
+						onChange={(event) => {
+							const [file] = event.currentTarget.files ?? [];
+							if (file) onExplain(file);
+						}}
+					/>
+					<p class="wide">or drop one anywhere</p>
+				</div>
+			</div>
+			<div class="row examples">
+				<p id="examples">Or try</p>
+				<ul aria-labelledby="examples">
+					{EXAMPLES.map(({ name, make }) => (
+						<li key={name}>
+							<button
+								type="button"
+								onClick={() => onExplain(make())}
+							>
+								{name}
+							</button>
+						</li>
+					))}
+				</ul>
 			</div>
 		</div>
 	);

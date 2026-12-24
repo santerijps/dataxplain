@@ -93,7 +93,7 @@ export function App() {
 	}, []);
 
 	return (
-		<div class="app">
+		<div class={state.view === "result" ? "app result" : "app start"}>
 			<header class="top">
 				<span class="brand">
 					<Logo />
@@ -105,7 +105,7 @@ export function App() {
 						class="button"
 						onClick={() => showEmpty()}
 					>
-						Start over
+						Paste something else
 					</button>
 				)}
 			</header>
@@ -114,7 +114,7 @@ export function App() {
 					<Empty problem={state.problem} onExplain={explain} />
 				)}
 				{state.view === "reading" && (
-					<div role="status">
+					<div class="reading" role="status">
 						<h1 class="lead">Reading {formatSize(state.size)}</h1>
 						<progress aria-label="Reading data" />
 						<button
@@ -158,17 +158,17 @@ export function App() {
 function Logo() {
 	return (
 		<svg viewBox="0 0 32 32" aria-hidden="true">
-			<rect width="32" height="32" rx="7" fill="#17181c" />
-			<rect x="5" y="12" width="22" height="8" rx="2" fill="#ffe156" />
+			<rect width="32" height="32" rx="7" class="ink" />
+			<rect x="5" y="12" width="22" height="8" rx="2" class="band" />
 			<path
 				d="M8 8h11M8 24h8"
-				stroke="#fff"
+				class="line"
 				stroke-width="2.5"
 				stroke-linecap="round"
 			/>
 			<path
 				d="M8 16h16"
-				stroke="#17181c"
+				class="line dark"
 				stroke-width="2.5"
 				stroke-linecap="round"
 			/>

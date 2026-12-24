@@ -9,7 +9,7 @@ endpoints, and `.http` / `.rest` files as a list of requests, explained in plain
 without a connection.
 
 See [docs/spec.md](docs/spec.md) for the plan and
-[docs/design](docs/design/index.html) for the screens.
+[docs/design](docs/design/index.html) for the first version of the screens, since redesigned.
 
 ## Development
 

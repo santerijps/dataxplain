@@ -1,6 +1,8 @@
 import { decodeBase64 } from "./base64";
 
 export interface Jwt {
+	/** The header, payload and signature, still encoded. */
+	parts: string[];
 	/** The original JSON text of each part. */
 	header: string;
 	payload: string;
@@ -32,7 +34,7 @@ export function readJwt(source: string): Jwt | undefined {
 		.trim()
 		.replace(/^(?:authorization:\s*)?bearer\s+/i, "")
 		.replace(/^(["'])(.*)\1$/, "$2");
-	const [, first, second] = PARTS.exec(token) ?? [];
+	const [, first, second, signature = ""] = PARTS.exec(token) ?? [];
 	if (!first || !second) return undefined;
 	const header = decodeBase64(first)?.text;
 	const payload = decodeBase64(second)?.text;
@@ -41,6 +43,7 @@ export function readJwt(source: string): Jwt | undefined {
 	const claims = parseObject(payload);
 	if (!claims || typeof fields?.alg !== "string") return undefined;
 	return {
+		parts: [first, second, signature],
 		header,
 		payload,
 		algorithm: fields.alg,
