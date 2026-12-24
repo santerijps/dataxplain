@@ -11,8 +11,8 @@ export function Sections({ sections }: { sections: Section[] }) {
 
 function SectionBody({ section }: { section: Section }) {
 	switch (section.kind) {
+		// The bar of a lifetime is shown with the headline.
 		case "facts":
-		// Its bar is shown with the headline.
 		case "lifetime":
 			return <Facts facts={section.facts} />;
 		case "columns":
