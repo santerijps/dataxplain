@@ -35,3 +35,10 @@ hand, open the **Actions** tab, choose the workflow and select **Run workflow**.
 runs on other branches only check and build.
 
 This needs **Settings → Pages → Source** set to **GitHub Actions** once.
+
+## Search engines and AI assistants
+
+`src/index.html` holds the title, description, structured data and a summary for visitors without JavaScript.
+`public/` holds `robots.txt`, `sitemap.xml` and `llms.txt`, which the build copies into `dist/`. Update them
+when what the app does changes. Crawlers read `robots.txt` only at the root of a domain, so on
+`santerijps.github.io/<project>/` it has no effect.

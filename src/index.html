@@ -2,19 +2,96 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8" />
-		<title>Dataxplain</title>
+		<title>
+			Dataxplain: explain, format and convert JSON, YAML, CSV and JWT
+		</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta
 			name="description"
-			content="Paste JSON, a JWT, Base64 or other data and see what it is. Everything stays in your browser."
+			content="Paste JSON, YAML, TOML, XML, CSV, a JWT or Base64 and see what it is and what is in it. Format and convert it too. Everything stays in your browser."
 		/>
+		<link rel="canonical" href="https://santerijps.github.io/dataxplain/" />
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="Dataxplain" />
+		<meta
+			property="og:title"
+			content="Dataxplain: explain, format and convert JSON, YAML, CSV and JWT"
+		/>
+		<meta
+			property="og:description"
+			content="Paste JSON, YAML, TOML, XML, CSV, a JWT or Base64 and see what it is and what is in it. Format and convert it too. Everything stays in your browser."
+		/>
+		<meta
+			property="og:url"
+			content="https://santerijps.github.io/dataxplain/"
+		/>
+		<meta name="twitter:card" content="summary" />
+		<script type="application/ld+json">
+			{
+				"@context": "https://schema.org",
+				"@type": "WebApplication",
+				"name": "Dataxplain",
+				"url": "https://santerijps.github.io/dataxplain/",
+				"description": "Paste JSON, YAML, TOML, XML, CSV, a JWT or Base64 and see what it is and what is in it. Format and convert it too. Everything stays in your browser.",
+				"applicationCategory": "DeveloperApplication",
+				"operatingSystem": "Any",
+				"browserRequirements": "Requires JavaScript",
+				"inLanguage": "en",
+				"isAccessibleForFree": true,
+				"offers": {
+					"@type": "Offer",
+					"price": "0",
+					"priceCurrency": "EUR"
+				},
+				"author": {
+					"@type": "Person",
+					"name": "santerijps",
+					"url": "https://github.com/santerijps"
+				},
+				"sameAs": "https://github.com/santerijps/dataxplain"
+			}
+		</script>
 		<meta name="color-scheme" content="light dark" />
 		<link rel="icon" href="favicon.svg" type="image/svg+xml" />
 		<link rel="stylesheet" href="styles.css" />
 	</head>
 	<body>
 		<div id="app"></div>
-		<noscript>Dataxplain needs JavaScript to read your data.</noscript>
 		<script type="module" src="main.tsx"></script>
+		<!-- Also what search engines and AI assistants that don't run JavaScript read. -->
+		<noscript
+			><div class="no-script">
+				<h1>Dataxplain</h1>
+				<p>
+					Paste some data and see right away what it is and what is in
+					it. Nothing you paste is uploaded or saved.
+				</p>
+				<ul>
+					<li>
+						Explains and formats JSON, YAML, TOML, XML, CSV, JWT,
+						Base64 and plain text, and points to the line of a
+						mistake.
+					</li>
+					<li>
+						Converts between JSON, YAML, TOML and CSV, and lists
+						anything that is lost or changed.
+					</li>
+					<li>
+						Shows OpenAPI specs as a list of endpoints, and .http
+						and .rest files as a list of requests.
+					</li>
+					<li>
+						Free, with no account. Works offline after the first
+						visit.
+					</li>
+				</ul>
+				<p>
+					Dataxplain needs JavaScript to run.
+					<a href="https://github.com/santerijps/dataxplain"
+						>Source code on GitHub</a
+					>.
+				</p>
+			</div></noscript
+		>
 	</body>
 </html>

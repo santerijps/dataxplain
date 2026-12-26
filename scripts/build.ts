@@ -1,4 +1,4 @@
-import { rm } from "node:fs/promises";
+import { cp, rm } from "node:fs/promises";
 import { basename } from "node:path";
 
 const outdir = "./dist";
@@ -78,6 +78,9 @@ const serviceWorker = await Bun.build({
 	},
 });
 if (!serviceWorker.success) throw new Error("The service worker was not built");
+
+// For crawlers. Copied last, so that the app doesn't save them for use offline.
+await cp("./public", outdir, { recursive: true });
 
 for (const path of new Bun.Glob("*").scanSync(outdir)) {
 	const bytes = await Bun.file(`${outdir}/${path}`).bytes();

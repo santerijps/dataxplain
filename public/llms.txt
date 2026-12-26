@@ -1,0 +1,15 @@
+# Dataxplain
+
+> Paste JSON, YAML, TOML, XML, CSV, a JWT or Base64 and see what it is and what is in it. Format and convert it too. Everything stays in your browser.
+
+Paste some data and see right away what it is and what is in it. Nothing you paste is uploaded or saved.
+
+- Explains and formats JSON, YAML, TOML, XML, CSV, JWT, Base64 and plain text, and points to the line of a mistake.
+- Converts between JSON, YAML, TOML and CSV, and lists anything that is lost or changed.
+- Shows OpenAPI specs as a list of endpoints, and .http and .rest files as a list of requests.
+- Free, with no account. Works offline after the first visit.
+
+## Links
+
+- [Open Dataxplain](https://santerijps.github.io/dataxplain/)
+- [Source code and documentation](https://github.com/santerijps/dataxplain)

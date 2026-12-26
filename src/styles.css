@@ -1031,3 +1031,10 @@ td {
 		outline-offset: -1px;
 	}
 }
+
+/* What the app does, shown when JavaScript is off. */
+.no-script {
+	max-width: 40rem;
+	margin: 0 auto;
+	padding: 1.5rem;
+}
